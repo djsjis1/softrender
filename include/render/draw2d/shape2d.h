@@ -648,6 +648,11 @@ void drawPolygon(FB& fb, const std::vector<Vec2f>& pts, Color c,
     int n = (int)pts.size();
     if (n < 2)
         return;
+    // 任一顶点非有限：整个多边形作废。不能只靠下面的逐段校验——
+    // 两个有限顶点之间的那条边本身合法，会照常被画出来（剩下半截多边形）。
+    for (const auto& p : pts)
+        if (!allFinite({p.x, p.y}))
+            return;
     int segs = closed ? n : n - 1;
     for (int i = 0; i < segs; ++i)
     {
@@ -665,6 +670,11 @@ void drawThickLine(FB& fb, float x0, float y0, float x1, float y1,
                           float thickness, Color c, bool roundCaps,
                           BlendMode mode, const ClipRect* clip)
 {
+    // 端点或线宽非有限时整条线段无效。不能只靠下游 fillPolygon / fillCircle
+    // 各自拒绝：圆帽是分别画在两个端点上的，只要一端有限就会留下像素
+    // （NaN 端点的线段会在另一端点画出一顶“孤零零的帽子”）。
+    if (!allFinite({x0, y0, x1, y1, thickness}) || thickness <= 0.0f)
+        return;
     Vec2f a{x0, y0}, b{x1, y1};
     Vec2f d = b - a;
     float len = d.length();

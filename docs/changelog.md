@@ -5,6 +5,7 @@
 ## 未发布
 
 - 工程：移除 `include/softrenderer/` 前缀层，模块目录直接位于 `include/` 下（下游写法改为 `#include <core/framebuffer.h>`，**破坏性变更**，见 [ADR-009](adr/ADR-009-drop-include-prefix.md)）；io 的实现、私有头与公共声明合并到同一目录 `include/io/`（`src/` 整体删除，私有头收进 `io/detail/`，见 [ADR-008](adr/ADR-008-io-single-tree-layout.md)）；版本头改为 `generated/version.h`；补回 `output/.gitkeep`（新克隆后示例不再静默不出图）；`.gitignore` 补齐密钥类忽略；新增代理入口 `AGENTS.md`。
+- 修复：2D 图元对非有限参数的漏网路径——粗线端点含 NaN 时会在有限那一端画出圆帽，多边形任一顶点含 NaN 时剩余两顶点之间的边仍会画出残段（`render/draw2d/shape2d.h`）。
 - 文档：guide 重编号为 `00`–`32`、engineering 为 `01`–`16`，合并 5 组同主题篇目（裁剪、抗锯齿、后处理、构建、性能测量）；`docs/README.md` 改为按任务导航；本文件改为版本级摘要，逐轮流水移入 `archive/`。
 - 修正文档中的过时口径：`find_package` 版本号、安装闭包不含第三方解析器头、后处理算子的命名空间与 include 路径、示例编号。
 
