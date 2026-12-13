@@ -4,14 +4,14 @@
  *  验证 find_package(SoftRenderer COMPONENTS core) 的依赖闭包自洽：
  *  只用 core 公共头（几何缓冲 / 颜色 / 重心坐标），不触碰 io、runtime 或线程。
  */
-#include <softrenderer/version.h>
+#include <version.h>
 
 #include <cmath>
 
-#include "softrenderer/core/color.h"
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/core/image.h"
-#include "softrenderer/math/barycentric.h"
+#include "core/color.h"
+#include "core/framebuffer.h"
+#include "core/image.h"
+#include "math/barycentric.h"
 
 using namespace sr;
 

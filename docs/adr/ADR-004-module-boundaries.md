@@ -119,7 +119,7 @@ graph TD
 
 > **目录布局部分已被替代（2026-12-14，见 [ADR-008](ADR-008-io-single-tree-layout.md)）**：
 > 「公共 `include/` + 私有 `src/`」改为单树 `include/softrenderer/io/`，私有头收进 `io/detail/`，`src/` 顶层目录取消。
-> 本 ADR 的组件化、分层方向、安装边界与命名空间决策继续有效。
+> 本 ADR 的组件化、分层方向、安装边界与命名空间决策继续有效。其中 `include/softrenderer/` 前缀层随后由 [ADR-009](ADR-009-drop-include-prefix.md) 取消（2026-12-14）。
 
 ## 补充：组件化导出（2.0.0 已落地）
 

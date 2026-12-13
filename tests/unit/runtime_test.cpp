@@ -10,12 +10,12 @@
 #include <string>
 #include <vector>
 
-#include "softrenderer/runtime/command_buffer.h"
-#include "softrenderer/runtime/log.h"
-#include "softrenderer/runtime/profiler.h"
-#include "softrenderer/runtime/resource_cache.h"
-#include "softrenderer/runtime/thread_pool.h"
-#include "softrenderer/resource/texture.h"
+#include "runtime/command_buffer.h"
+#include "runtime/log.h"
+#include "runtime/profiler.h"
+#include "runtime/resource_cache.h"
+#include "runtime/thread_pool.h"
+#include "resource/texture.h"
 #include "support/benchmark.h"
 
 using namespace sr;

@@ -8,13 +8,13 @@
 #include <cmath>
 #include <vector>
 
-#include "softrenderer/math/mat4.h"
-#include "softrenderer/math/vec.h"
-#include "softrenderer/scene/camera.h"
-#include "softrenderer/scene/camera2d.h"
-#include "softrenderer/scene/particle_system.h"
-#include "softrenderer/scene/scene_node.h"
-#include "softrenderer/scene/skeleton.h"
+#include "math/mat4.h"
+#include "math/vec.h"
+#include "scene/camera.h"
+#include "scene/camera2d.h"
+#include "scene/particle_system.h"
+#include "scene/scene_node.h"
+#include "scene/skeleton.h"
 
 using namespace sr;
 

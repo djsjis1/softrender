@@ -1,7 +1,7 @@
 /** @file arena_test.cpp
  *  @brief Arena 的边界、跨块数据完整性与重复帧复用测试。
  */
-#include "softrenderer/core/arena.h"
+#include "core/arena.h"
 
 #include <gtest/gtest.h>
 #include <algorithm>

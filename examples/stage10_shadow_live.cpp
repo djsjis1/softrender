@@ -10,16 +10,16 @@
 #include <chrono>
 #include <cstdio>
 #include <vector>
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/runtime/log.h"
+#include "core/framebuffer.h"
+#include "runtime/log.h"
 #include "platform/win32_window.h"
-#include "softrenderer/render/pipeline/renderer.h"
-#include "softrenderer/scene/camera.h"
-#include "softrenderer/resource/mesh.h"
-#include "softrenderer/resource/texture.h"
-#include "softrenderer/render/shader/advanced_shaders.h"
-#include "softrenderer/resource/mesh_generator.h"
-#include "softrenderer/resource/texture_generator.h"
+#include "render/pipeline/renderer.h"
+#include "scene/camera.h"
+#include "resource/mesh.h"
+#include "resource/texture.h"
+#include "render/shader/advanced_shaders.h"
+#include "resource/mesh_generator.h"
+#include "resource/texture_generator.h"
 
 using namespace sr;
 

@@ -11,7 +11,7 @@
 #include <limits>
 #include <vector>
 
-#include "softrenderer/scene/animation_player.h"
+#include "scene/animation_player.h"
 
 using namespace sr;
 

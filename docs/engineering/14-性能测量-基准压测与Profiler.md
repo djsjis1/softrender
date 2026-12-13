@@ -84,7 +84,7 @@ build/bin/Release/renderer_stress --baseline out.json           # 与基线对�
 零依赖的 scope 计时器，输出 Chrome Trace Event Format JSON，可在 [ui.perfetto.dev](https://ui.perfetto.dev) 或 `chrome://tracing` 拖入查看时间线火焰图。
 
 ```cpp
-#include <softrenderer/runtime/profiler.h>
+#include <runtime/profiler.h>
 
 void renderFrame() {
     SR_PROFILE_FUNCTION();                          // 自动用函数名

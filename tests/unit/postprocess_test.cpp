@@ -10,10 +10,10 @@
 #include <cmath>
 #include <vector>
 
-#include "softrenderer/core/float_framebuffer.h"
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/math/transform.h"
-#include "softrenderer/render/postprocess/post_processing.h"
+#include "core/float_framebuffer.h"
+#include "core/framebuffer.h"
+#include "math/transform.h"
+#include "render/postprocess/post_processing.h"
 
 using namespace sr;
 

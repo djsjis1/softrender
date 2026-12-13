@@ -6,7 +6,7 @@
 #   target_link_libraries(myapp PRIVATE SoftRenderer::core SoftRenderer::render)
 #
 # 只安装明确的公共接口：
-#   - include/softrenderer/ 下的公共头（detail/ 私有头与 .cpp 不安装）
+#   - include/ 下的公共头（detail/ 私有头与 .cpp 不安装）
 #   - 各组件目标与第三方实现库
 #   - 可选 EnTT 适配组件的公共头
 # tests / benchmarks / 私有实现头 / 第三方解析器头一律不安装。
@@ -14,7 +14,7 @@
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-# 安装公共头：唯一正式入口 include/softrenderer/。
+# 安装公共头：唯一正式入口 include/（各模块目录直接位于其下）。
 # 实现与私有头（.cpp、io/detail/）与公共头同处一棵树，靠下面的
 # 过滤规则剔除：只装 *.h，且跳过任何 detail/ 目录（ADR-008）。
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/
@@ -25,18 +25,18 @@ install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/
 )
 
 # 安装生成的版本头（PROJECT_VERSION 是版本号的唯一来源）
-install(DIRECTORY ${PROJECT_BINARY_DIR}/generated/softrenderer/
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/softrenderer
+install(DIRECTORY ${PROJECT_BINARY_DIR}/generated/
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
     FILES_MATCHING PATTERN "*.h"
 )
 
 # EnTT 的公共头只随可选适配组件安装（保留许可证）
 if(SR_ENABLE_ENTT)
     install(DIRECTORY ${PROJECT_SOURCE_DIR}/third/entt/src/entt
-        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/softrenderer
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
     )
     install(FILES ${PROJECT_SOURCE_DIR}/third/entt/LICENSE
-        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/softrenderer/entt
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/entt
         OPTIONAL
     )
 endif()

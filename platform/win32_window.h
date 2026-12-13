@@ -1,7 +1,7 @@
 #pragma once
 // ============================================================
 // 【使用层 / 平台相关】
-// 本文件不属于渲染器本体（`include/softrenderer/`），而是"如何把渲染结果显示出来"
+// 本文件不属于渲染器本体（`include/`），而是"如何把渲染结果显示出来"
 // 的一个平台后端。渲染器只产出内存里的 Framebuffer；要不要开窗、
 // 用什么 API 开窗，都是使用层的自由。
 //
@@ -21,7 +21,7 @@
 #include <windows.h>
 #include <string>
 #include <vector>
-#include "softrenderer/core/framebuffer.h"
+#include "core/framebuffer.h"
 
 // ============================================================
 // Win32Window：用纯 Win32 + GDI 显示 framebuffer 的最小实时窗口。

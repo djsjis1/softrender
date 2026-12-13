@@ -19,19 +19,19 @@
 #include <string>
 #include <vector>
 
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/io/image_write.h"
-#include "softrenderer/io/tga.h"
-#include "softrenderer/render/draw2d/blit2d.h"
-#include "softrenderer/render/pipeline/renderer.h"     // 3D 渲染器
-#include "softrenderer/render/draw2d/renderer2d.h"   // 2D 渲染器
-#include "softrenderer/render/draw2d/shape2d.h"
-#include "softrenderer/scene/camera.h"
-#include "softrenderer/resource/mesh.h"
-#include "softrenderer/resource/texture.h"
-#include "softrenderer/render/shader/shaders.h"
-#include "softrenderer/resource/mesh_generator.h"
-#include "softrenderer/resource/texture_generator.h"
+#include "core/framebuffer.h"
+#include "io/image_write.h"
+#include "io/tga.h"
+#include "render/draw2d/blit2d.h"
+#include "render/pipeline/renderer.h"     // 3D 渲染器
+#include "render/draw2d/renderer2d.h"   // 2D 渲染器
+#include "render/draw2d/shape2d.h"
+#include "scene/camera.h"
+#include "resource/mesh.h"
+#include "resource/texture.h"
+#include "render/shader/shaders.h"
+#include "resource/mesh_generator.h"
+#include "resource/texture_generator.h"
 
 using namespace sr;
 

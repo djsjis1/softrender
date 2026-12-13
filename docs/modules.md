@@ -1,6 +1,6 @@
 # 模块职责
 
-> 本文件描述 `include/softrenderer/` 各模块的职责边界、依赖方向、输入输出与扩展点（io 的实现与私有头同在 `io/` 下）。
+> 本文件描述 `include/` 各模块的职责边界、依赖方向、输入输出与扩展点（io 的实现与私有头同在 `io/` 下）。
 > 模块间的完整依赖边与架构图见 [`architecture.md`](architecture.md)。
 >
 > 核心约定：**模块边界 = 目录边界**。禁止跨模块直接引用内部实现细节。
@@ -9,18 +9,18 @@
 
 | 目录 | 职责 | 依赖（只允许这些） |
 | --- | --- | --- |
-| `include/softrenderer/math/` | 向量、矩阵、四元数、矩形、变换与投影、重心坐标 | 标准库 |
-| `include/softrenderer/core/` | 颜色、混合、帧缓冲、深度/HDR/MSAA 缓冲、G-Buffer、内存分配器、`Image` | `math/` |
-| `include/softrenderer/resource/` | 顶点、网格、纹理、Cubemap、材质数据与程序化生成（`mesh_generator.h` / `texture_generator.h`） | `core/`、`math/` |
-| `include/softrenderer/render/raster/` | 覆盖规则、基础光栅化、SIMD 光栅化 | `core/`、`math/` |
-| `include/softrenderer/render/draw2d/` | 2D 图元、位图合成、`Renderer2D`、线框三角形 | `core/`、`math/` |
-| `include/softrenderer/render/pipeline/` | `Varyings`、`Shader`/`SurfaceShader` 契约、裁剪、`Renderer`、MSAA、渲染队列 | `resource/`、`core/`、`math/` |
-| `include/softrenderer/render/shader/` | 内置着色器、PBR 着色器、延迟光照 | `resource/`、`core/`、`math/` |
-| `include/softrenderer/render/postprocess/` | FXAA / HDR+Bloom / SSAO 等后处理统一入口 | `core/`、`math/` |
-| `include/softrenderer/scene/` | 相机（2D/3D）、场景节点、材质、蒙皮、动画片段与采样、粒子、ECS 组件、关键帧 | `resource/`、`core/`、`math/` |
-| `include/softrenderer/io/` | 图像/TGA/OBJ/glTF 加载与写出的**声明** | `scene/`、`resource/`、`core/` |
-| `include/softrenderer/runtime/` | 日志、Profiler、线程池、命令缓冲、资源缓存 | `core/`、宿主线程能力 |
-| `include/softrenderer/io/detail/` | io 私有头（参数含第三方类型；不安装、不参与逐头编译） | `io/` 公共头 + 第三方（私有） |
+| `include/math/` | 向量、矩阵、四元数、矩形、变换与投影、重心坐标 | 标准库 |
+| `include/core/` | 颜色、混合、帧缓冲、深度/HDR/MSAA 缓冲、G-Buffer、内存分配器、`Image` | `math/` |
+| `include/resource/` | 顶点、网格、纹理、Cubemap、材质数据与程序化生成（`mesh_generator.h` / `texture_generator.h`） | `core/`、`math/` |
+| `include/render/raster/` | 覆盖规则、基础光栅化、SIMD 光栅化 | `core/`、`math/` |
+| `include/render/draw2d/` | 2D 图元、位图合成、`Renderer2D`、线框三角形 | `core/`、`math/` |
+| `include/render/pipeline/` | `Varyings`、`Shader`/`SurfaceShader` 契约、裁剪、`Renderer`、MSAA、渲染队列 | `resource/`、`core/`、`math/` |
+| `include/render/shader/` | 内置着色器、PBR 着色器、延迟光照 | `resource/`、`core/`、`math/` |
+| `include/render/postprocess/` | FXAA / HDR+Bloom / SSAO 等后处理统一入口 | `core/`、`math/` |
+| `include/scene/` | 相机（2D/3D）、场景节点、材质、蒙皮、动画片段与采样、粒子、ECS 组件、关键帧 | `resource/`、`core/`、`math/` |
+| `include/io/` | 图像/TGA/OBJ/glTF 加载与写出的**声明** | `scene/`、`resource/`、`core/` |
+| `include/runtime/` | 日志、Profiler、线程池、命令缓冲、资源缓存 | `core/`、宿主线程能力 |
+| `include/io/detail/` | io 私有头（参数含第三方类型；不安装、不参与逐头编译） | `io/` 公共头 + 第三方（私有） |
 | `platform/` | Win32 GDI 窗口适配（不属于公共头） | `core/` |
 
 分层约束由 CTest 门禁强制：`tests/architecture/check_boundaries.cmake` 扫描全部公共头的
@@ -32,7 +32,7 @@
 
 ---
 
-## include/softrenderer/math/ — 数学库
+## include/math/ — 数学库
 
 **职责**：提供渲染所需的全部线性代数原语。纯计算，无状态，无 I/O。
 
@@ -53,7 +53,7 @@
 
 ---
 
-## include/softrenderer/core/ — 缓冲与基础设施
+## include/core/ — 缓冲与基础设施
 
 **职责**：颜色与混合、像素存储、深度缓冲与内存分配器。
 图像文件 I/O 归 `io/`，后处理归 `render/postprocess/`，日志 / 线程 / 缓存归 `runtime/`。
@@ -81,27 +81,27 @@
 | 文件 | 关键内容 |
 | --- | --- |
 | `blend.h` | `enum class BlendMode`（Opaque / AlphaBlend / Additive / Multiply / Premultiplied）、`blendPixels(src, dst, mode)` |
-| `include/softrenderer/io/tga.h` | `sr::io::readTga` / `writeTga`。按 y-up 约定设置原点标志；读取前校验像素上限与声明字节数，不按头部尺寸盲分配 |
-| `include/softrenderer/io/image_write.h` | `namespace imagewriter`：`writeImage`（PNG/JPG/BMP/TGA，基于 stb_image_write） |
-| `include/softrenderer/render/postprocess/post_processing.h` | `namespace postprocess`：统一后处理入口——FXAA 抗锯齿、DOF 景深、径向模糊、暗角、色差、SSAO 环境光遮蔽 |
+| `include/io/tga.h` | `sr::io::readTga` / `writeTga`。按 y-up 约定设置原点标志；读取前校验像素上限与声明字节数，不按头部尺寸盲分配 |
+| `include/io/image_write.h` | `namespace imagewriter`：`writeImage`（PNG/JPG/BMP/TGA，基于 stb_image_write） |
+| `include/render/postprocess/post_processing.h` | `namespace postprocess`：统一后处理入口——FXAA 抗锯齿、DOF 景深、径向模糊、暗角、色差、SSAO 环境光遮蔽 |
 
 ### 通用设施（线程与缓存已归 runtime/）
 
 | 文件 | 关键内容 |
 | --- | --- |
 | `arena.h` | `sr::ArenaAllocator`：安全对齐与长度校验，reset 保留并复用块；used/capacity 分别观测当前使用和保留容量 |
-| `include/softrenderer/runtime/command_buffer.h` | `sr::CommandBuffer` / `sr::ThreadPool`：任务分发、waitAll 异常报告和 submitFuture 结果 |
-| `include/softrenderer/runtime/profiler.h` | `sr::Profiler`（Meyers 单例）、`SR_PROFILE_SCOPE` 宏，输出 Chrome Tracing JSON |
-| `include/softrenderer/runtime/resource_cache.h` | `sr::ResourceCache`：弱引用缓存，同一 key 并发首次加载只构建一次（64 分片锁 single-flight）；工厂失败不入缓存 |
+| `include/runtime/command_buffer.h` | `sr::CommandBuffer` / `sr::ThreadPool`：任务分发、waitAll 异常报告和 submitFuture 结果 |
+| `include/runtime/profiler.h` | `sr::Profiler`（Meyers 单例）、`SR_PROFILE_SCOPE` 宏，输出 Chrome Tracing JSON |
+| `include/runtime/resource_cache.h` | `sr::ResourceCache`：弱引用缓存，同一 key 并发首次加载只构建一次（64 分片锁 single-flight）；工厂失败不入缓存 |
 | `benchmarks/support/benchmark.h` | `sr::` 基准测试工具（阶段 5 迁往 benchmarks 支持目录） |
-| `include/softrenderer/runtime/log.h` | `SR_LOG_*` 宏 + `sr::logInit` / `sr::logShutdown`。双模式条件编译，见 `architecture.md` §6.2 |
+| `include/runtime/log.h` | `SR_LOG_*` 宏 + `sr::logInit` / `sr::logShutdown`。双模式条件编译，见 `architecture.md` §6.2 |
 
 **扩展点**：新的缓冲类型放本目录，只能依赖 `math/` 与 `core/` 内部。
 日志、线程与资源缓存等宿主设施归 `runtime/`，**禁止**本层依赖 `scene/` 及以上。
 
 ---
 
-## include/softrenderer/resource/ — 资源与生成器
+## include/resource/ — 资源与生成器
 
 **职责**：几何与纹理的数据结构，以及不依赖外部文件的程序化生成。
 
@@ -116,7 +116,7 @@
 
 ---
 
-## include/softrenderer/scene/ — 场景与动画
+## include/scene/ — 场景与动画
 
 **职责**：相机、节点与材质、骨骼与动画、粒子，以及 ECS 组件。
 
@@ -154,7 +154,7 @@ ECS 容器本身来自 EnTT（`third/entt`），`components.h` 只定义组件�
 > ✅ **这 8 个组件已迁入 `namespace sr`，且未保留全局别名**（ADR-001 第 1 批）。
 > 它们曾是命名空间收敛的最高优先级目标：名字均为 ECS 领域通用名，
 > 而本项目是 header-only 库，全局定义会让下游用户
-> `#include <softrenderer/scene/components.h>` 时直接撞上重定义硬错误。
+> `#include <scene/components.h>` 时直接撞上重定义硬错误。
 >
 > 能不留别名直接迁完，是因为实测引用面极小：本文件只被 2 个文件引用
 > （自身 + 命名空间哨兵），`Light` 除定义处外全仓零使用，22 个示例无一使用 ECS。
@@ -167,7 +167,7 @@ ECS 容器本身来自 EnTT（`third/entt`），`components.h` 只定义组件�
 
 ---
 
-## include/softrenderer/io/ — 文件加载
+## include/io/ — 文件加载
 
 | 文件 | 加载格式 | 命名空间 |
 | --- | --- | --- |
@@ -176,13 +176,13 @@ ECS 容器本身来自 EnTT（`third/entt`），`components.h` 只定义组件�
 | `gltf_loader.h` | glTF 2.0 / glb（tinygltf） | `sr::io` |
 | `tga.h` / `image_write.h` | TGA 读写与图像写出 | `sr::io` |
 
-> 第三方实现宏只在 `include/softrenderer/io/{stb,tinygltf,tinyobj}_impl.cpp` 三处各定义一次。
+> 第三方实现宏只在 `include/io/{stb,tinygltf,tinyobj}_impl.cpp` 三处各定义一次。
 > 2.0 起公共头不再包含第三方头，下游工程不需要 tinygltf / stb 的头文件路径。
 > 加载失败返回状态与错误文本，不抛异常。
 
 ---
 
-## include/softrenderer/render/shader/ — 可编程着色管线
+## include/render/shader/ — 可编程着色管线
 
 **职责**：定义 GPU 风格的两段式着色契约，并提供若干内置实现。
 
@@ -230,7 +230,7 @@ struct Shader {
 
 ---
 
-## include/softrenderer/render/ — 光栅化、管线与 2D
+## include/render/ — 光栅化、管线与 2D
 
 **职责**：把几何图元转成像素。`raster/` 是底层图元，`pipeline/` 是 3D 主链路，`draw2d/` 是 2D 路径。
 
@@ -304,7 +304,7 @@ struct Shader {
 
 ## platform/ — 平台后端
 
-**不属于渲染器本体**（不在 `include/softrenderer/` 下），是「如何把 `Framebuffer` 显示出来」的
+**不属于渲染器本体**（不在 `include/` 下），是「如何把 `Framebuffer` 显示出来」的
 使用层实现。
 
 `win32_window.h` 提供 `Win32Window`：构造 / `pumpMessages` / `present` /
@@ -324,7 +324,7 @@ struct Shader {
 逐目录允许的依赖见上方[模块总览](#模块总览200-唯一正式布局)表格。三条红线：
 
 - 只能向底层依赖（`math/` 在最底），**禁止反向**
-- `include/softrenderer/` 内**禁止** include `platform/` 或 `<windows.h>`；唯一例外是 `rasterizer_fast.h` 的 SSE2，它提供非 x86 的标量降级路径
+- `include/` 内**禁止** include `platform/` 或 `<windows.h>`；唯一例外是 `rasterizer_fast.h` 的 SSE2，它提供非 x86 的标量降级路径
 - 分层门禁由 `tests/architecture/check_boundaries.cmake`（include 白名单）与 `public_headers_check`（逐头独立编译）强制，违反即 CTest 失败
 
 基准设施在 `benchmarks/support/benchmark.h`，不属于公共头，不参与分层门禁。

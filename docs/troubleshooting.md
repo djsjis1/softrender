@@ -8,7 +8,7 @@
 ### 现象：`cmake -S . -B build` 报 `CMAKE_CXX_STANDARD 23` 相关错误
 
 **原因**：CMake 版本低于 3.20，或编译器不完整支持 C++23。
-`include/softrenderer/math/vec.h` 使用了 `requires` 约束子句与 `std::same_as`，需要 C++20 以上语法。
+`include/math/vec.h` 使用了 `requires` 约束子句与 `std::same_as`，需要 C++20 以上语法。
 
 **解决**：CMake 升到 3.20+；编译器用 MSVC 2022 17.10+ / GCC 13+ / Clang 17+。
 

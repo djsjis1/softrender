@@ -8,18 +8,18 @@
 #include <cmath>
 #include <vector>
 
-#include "softrenderer/core/color.h"
-#include "softrenderer/core/depthbuffer.h"
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/math/vec.h"
-#include "softrenderer/render/pipeline/clip.h"
-#include "softrenderer/render/pipeline/render_queue.h"
-#include "softrenderer/render/pipeline/renderer.h"
-#include "softrenderer/render/raster/rasterizer_fast.h"
-#include "softrenderer/render/shader/advanced_shaders.h"
-#include "softrenderer/render/shader/deferred_lighting.h"
-#include "softrenderer/render/shader/pbr_shader.h"
-#include "softrenderer/resource/mesh.h"
+#include "core/color.h"
+#include "core/depthbuffer.h"
+#include "core/framebuffer.h"
+#include "math/vec.h"
+#include "render/pipeline/clip.h"
+#include "render/pipeline/render_queue.h"
+#include "render/pipeline/renderer.h"
+#include "render/raster/rasterizer_fast.h"
+#include "render/shader/advanced_shaders.h"
+#include "render/shader/deferred_lighting.h"
+#include "render/shader/pbr_shader.h"
+#include "resource/mesh.h"
 
 using namespace sr;
 

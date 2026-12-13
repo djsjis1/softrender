@@ -51,13 +51,13 @@ message(STATUS "Render-only consumer ${SR_MODE}: configure, build and run passed
 
 # 安装产物边界：不包含测试/基准/私有实现头（io/detail/）与第三方解析器头。
 if(SR_MODE STREQUAL "installed")
-    file(GLOB_RECURSE leaked_headers "${relocated}/include/softrenderer/*")
+    file(GLOB_RECURSE leaked_headers "${relocated}/include/*")
     foreach(header IN LISTS leaked_headers)
-        file(RELATIVE_PATH rel "${relocated}/include/softrenderer" "${header}")
+        file(RELATIVE_PATH rel "${relocated}/include" "${header}")
         string(REPLACE "\\" "/" rel "${rel}")
         if(rel MATCHES "^(test|tests|benchmarks)/" OR rel MATCHES "(^|/)detail/"
            OR rel MATCHES "(^|/)(stb_|tiny_gltf|tiny_obj|nlohmann)")
-            message(FATAL_ERROR "Installed package leaks internal header: include/softrenderer/${rel}")
+            message(FATAL_ERROR "Installed package leaks internal header: include/${rel}")
         endif()
     endforeach()
     foreach(unexpected IN ITEMS tests benchmarks practice platform third examples src)

@@ -1,8 +1,8 @@
 /** @file command_buffer_test.cpp
  *  @brief 任务异常、等待语义与生命周期回归。
  */
-#include "softrenderer/runtime/command_buffer.h"
-#include "softrenderer/runtime/thread_pool.h"
+#include "runtime/command_buffer.h"
+#include "runtime/thread_pool.h"
 
 #include <gtest/gtest.h>
 

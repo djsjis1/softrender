@@ -49,8 +49,8 @@ shader.envMap = &envMap;             // 一行启用 IBL
 
 | 文件 | 作用 |
 |---|---|
-| `include/softrenderer/render/shader/pbr_shader.h` | IBL 采样逻辑 |
-| `include/softrenderer/resource/cubemap.h` | `Cubemap` 类 + 程序化天空生成 |
+| `include/render/shader/pbr_shader.h` | IBL 采样逻辑 |
+| `include/resource/cubemap.h` | `Cubemap` 类 + 程序化天空生成 |
 | `examples/demo_ibl_pbr.cpp` | IBL + PBR 完整 demo |
 
 ## 六、当前实现与局限

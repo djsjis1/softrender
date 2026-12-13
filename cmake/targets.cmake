@@ -9,9 +9,9 @@
 #   io      → scene / core + 私有第三方解析器（STATIC，解析器头不外露）
 #
 # 目录布局（ADR-008）：io 的 .cpp 与私有头 detail/*.h 与公共声明同处
-# include/softrenderer/io/；安装与逐头编译门禁按 detail/ 剔除，边界规则不变。
+# include/io/；安装与逐头编译门禁按 detail/ 剔除，边界规则不变。
 #
-# 所有组件共用同一个公共 include 根目录 include/softrenderer；
+# 所有组件共用同一个公共 include 根目录 include；
 # 分层由头文件依赖白名单测试强制，而不是靠 include 路径隔离。
 # ============================================================
 
@@ -27,9 +27,9 @@ set(SR_PUBLIC_INCLUDE_DIRS
 # 只在构建 io 组件时才存在：关闭 io 的纯核心库不编译任何加载器。
 if(SR_BUILD_IO)
 add_library(third_party_impl STATIC
-    include/softrenderer/io/stb_impl.cpp
-    include/softrenderer/io/tinygltf_impl.cpp
-    include/softrenderer/io/tinyobj_impl.cpp
+    include/io/stb_impl.cpp
+    include/io/tinygltf_impl.cpp
+    include/io/tinyobj_impl.cpp
 )
 set_target_properties(third_party_impl PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_compile_features(third_party_impl PUBLIC cxx_std_23)
@@ -76,11 +76,11 @@ endif()
 # 裸机消费构建同样会执行它。
 if(SR_IS_TOP_LEVEL AND NOT MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     file(GLOB_RECURSE SR_FREESTANDING_HEADERS RELATIVE "${PROJECT_SOURCE_DIR}/include"
-        "${PROJECT_SOURCE_DIR}/include/softrenderer/core/*.h"
-        "${PROJECT_SOURCE_DIR}/include/softrenderer/math/*.h"
-        "${PROJECT_SOURCE_DIR}/include/softrenderer/render/*.h"
-        "${PROJECT_SOURCE_DIR}/include/softrenderer/resource/*.h"
-        "${PROJECT_SOURCE_DIR}/include/softrenderer/scene/*.h")
+        "${PROJECT_SOURCE_DIR}/include/core/*.h"
+        "${PROJECT_SOURCE_DIR}/include/math/*.h"
+        "${PROJECT_SOURCE_DIR}/include/render/*.h"
+        "${PROJECT_SOURCE_DIR}/include/resource/*.h"
+        "${PROJECT_SOURCE_DIR}/include/scene/*.h")
     # throw 文本级扫描：-fno-exceptions 对「未被实例化的类模板成员函数」不会
     # 报错（core/msaa_framebuffer.h 的尺寸校验函数曾因此穿过逐头编译门禁），
     # 所以对同一子集再做一次源码扫描。
@@ -141,11 +141,11 @@ endif()
 # ---------------- io ----------------
 if(SR_BUILD_IO)
     add_library(softrenderer_io STATIC
-        include/softrenderer/io/gltf_loader.cpp
-        include/softrenderer/io/image_loader.cpp
-        include/softrenderer/io/image_write.cpp
-        include/softrenderer/io/obj_loader.cpp
-        include/softrenderer/io/tga.cpp
+        include/io/gltf_loader.cpp
+        include/io/image_loader.cpp
+        include/io/image_write.cpp
+        include/io/obj_loader.cpp
+        include/io/tga.cpp
     )
     add_library(SoftRenderer::io ALIAS softrenderer_io)
     set_target_properties(softrenderer_io PROPERTIES EXPORT_NAME io)
@@ -175,7 +175,7 @@ if(SR_ENABLE_ENTT)
     # 本仓的 /W4 /WX（或 -Werror）升级成错误。
     target_include_directories(sr_entt SYSTEM INTERFACE
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/third/entt/src>
-        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/softrenderer>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     )
     target_compile_features(sr_entt INTERFACE cxx_std_23)
     list(APPEND SR_ENABLED_COMPONENTS entt)

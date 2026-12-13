@@ -10,12 +10,12 @@
 #include <string>
 #include <vector>
 
-#include "softrenderer/core/image.h"
-#include "softrenderer/io/image_loader.h"
-#include "softrenderer/io/image_write.h"
-#include "softrenderer/io/obj_loader.h"
-#include "softrenderer/io/tga.h"
-#include "softrenderer/resource/mesh.h"
+#include "core/image.h"
+#include "io/image_loader.h"
+#include "io/image_write.h"
+#include "io/obj_loader.h"
+#include "io/tga.h"
+#include "resource/mesh.h"
 
 using namespace sr;
 

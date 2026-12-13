@@ -4,7 +4,7 @@
 > 架构见 [architecture.md](architecture.md)，当前任务见 [tasks.md](tasks.md)。
 
 SoftRenderer 是 C++23 教学型 CPU 渲染器，同时作为可被外部工程复用的渲染库发布（2.0.0）。
-公共头唯一入口是 `include/softrenderer/`，全部符号位于 `sr`；文件加载实现集中在 `include/softrenderer/io/` 的
+公共头唯一入口是 `include/`，全部符号位于 `sr`；文件加载实现集中在 `include/io/` 的
 `softrenderer_io` 静态库，第三方实现宏只在 `stb_impl.cpp` / `tinygltf_impl.cpp` / `tinyobj_impl.cpp`
 三处定义一次。CMake 按组件导出：`core` / `render` / `scene` / `io` / `runtime` / 可选 `entt`
 加聚合目标 `softrenderer`。
@@ -18,7 +18,7 @@ SoftRenderer 是 C++23 教学型 CPU 渲染器，同时作为可被外部工程�
 | 单元测试 | 358 用例 / 77 套件，Release 全通过；Debug（ASAN）354 通过 + 4 跳过（bloom 分段/FloatFramebuffer 默认构造已回归）；另有 `baremetal_smoke`（operator new 熔断下整帧零堆证明，含 ForwardPipeline 稳态阶段，Release+ASAN 双过） |
 | 集成测试 | 3 场景像素回归通过（PNG 基准图，比较含 alpha）；下游消费工程 2 项通过 |
 | 压测探针 | `renderer_stress` 114 个场景（敌意输入/并发/性能/像素格式，含分条并行 MT 孪生与半分辨率 Bloom）全通过；Release 全量约 10 s、`--quick` 90 个约 2 s；Debug+ASAN `--quick` 干净（1080p 重场景未纳入 ASAN） |
-| 架构门禁 | 逐头独立编译 + 命名空间哨兵（全局声明 60 个同名类型）+ include 白名单 + 循环依赖检查 + 当前态文档的头文件路径与 README 可执行名存在性（本机含 `.qoder/rules` 共 52 处；该目录属本机助手配置、不入库，CI 只校验仓库内文档）+ 公共头注释的路径引用存在性（扫 `include/softrenderer/**/*.h` 注释里的 `.h`/`.cpp`，缺失即失败；当前公共头 24 处、文档路径 48 处全部通过）+ 裸机头门禁 `sr_freestanding_headers_check`（`-fno-exceptions -fno-rtti` 逐头编译 core/math/render/resource/scene，并在 configure 期扫一遍 `throw` 关键字——`-fno-exceptions` 不拦未实例化的模板成员，GCC/Clang，待 CI Linux 首跑） |
+| 架构门禁 | 逐头独立编译 + 命名空间哨兵（全局声明 60 个同名类型）+ include 白名单 + 循环依赖检查 + 当前态文档的头文件路径与 README 可执行名存在性（本机含 `.qoder/rules` 共 52 处；该目录属本机助手配置、不入库，CI 只校验仓库内文档）+ 公共头注释的路径引用存在性（扫 `include/**/*.h` 注释里的 `.h`/`.cpp`，缺失即失败；当前公共头 24 处、文档路径 48 处全部通过）+ 裸机头门禁 `sr_freestanding_headers_check`（`-fno-exceptions -fno-rtti` 逐头编译 core/math/render/resource/scene，并在 configure 期扫一遍 `throw` 关键字——`-fno-exceptions` 不拦未实例化的模板成员，GCC/Clang，待 CI Linux 首跑） |
 | 外部消费 | 聚合 / core-only / render-only 三类工程 × `add_subdirectory` 与安装后迁移 `find_package` 均通过；断言安装产物只含公共头 |
 | Debug ASAN | 单元测试与压测探针在 Debug+ASAN 下无断言、无 ASAN 报告（Debug 下四个越界/契约用例按约定 GTEST_SKIP） |
 | Linux/macOS | 远端 CI（8d3952c）**7/7 作业全绿**：Windows/Ubuntu/macOS 构建测试 + coverage + sanitizers + thread-sanitizer + **baremetal**（`SR_NO_EXCEPTIONS` 构建+安装+树校验；`sr_freestanding_headers_check` 随 Linux 构建编译；`baremetal_smoke` 在 Linux ASAN 下亦通过）。三轮修复过程见 changelog |
@@ -41,14 +41,14 @@ SoftRenderer 是 C++23 教学型 CPU 渲染器，同时作为可被外部工程�
 
 ## 2026-10-23 分层解耦（TASK-014~018）
 
-- TASK-014~018（阶段 1–5）：公共头迁入 `include/softrenderer/`，`src/` 只留 `io/` 私有实现（2026-12 已进一步合并进 `include/softrenderer/io/`，见 ADR-008）；
+- TASK-014~018（阶段 1–5）：公共头迁入 `include/`，`src/` 只留 `io/` 私有实现（2026-12 已进一步合并进 `include/io/`，见 ADR-008）；
   Image 与纹理/文件读写解耦、后处理效果外移、Shader/Varyings/SurfaceShader 拆分、相机 2D/3D 分头、
   生成器独立头、Renderer 去宿主计时；场景改为自有 `SceneAsset`，动画在加载期解码；I/O 结果返回状态与错误文本。
 - TASK-007：60 个全局类型全部迁入 `sr`（含 `Color`、`raster_fast` → `sr::raster`），不保留别名桥与旧头转发。
 - TASK-006：`test_core.cpp`（1468 行）拆成按模块分组的 10 个文件；命名空间哨兵独立编译。
 - 组件化 CMake：`SR_BUILD_IO` / `SR_BUILD_RUNTIME` / `SR_ENABLE_ENTT`；`find_package(... COMPONENTS core)`
   不查找 Threads；版本 2.0.0。
-- 第三方实现单元统一到 `include/softrenderer/io/{stb,tinygltf,tinyobj}_impl.cpp`，文件名即实现的库。
+- 第三方实现单元统一到 `include/io/{stb,tinygltf,tinyobj}_impl.cpp`，文件名即实现的库。
 
 ## 下一步
 

@@ -8,7 +8,7 @@
 #    下面被显式禁用的检查，都是根据本代码库的既有写法**推定**会大量误报的，
 #    每条都写了禁用理由。首次实跑后应按真实输出增删，并更新本文件的理由说明。
 #
-# 只检查 include/softrenderer/：第三方库由 third/.clang-tidy 单独关闭全部检查。
+# 只检查 include/：第三方库由 third/.clang-tidy 单独关闭全部检查。
 # ============================================================
 ---
 Checks: >
@@ -30,9 +30,9 @@ Checks: >
   -modernize-avoid-c-arrays,
   -readability-redundant-access-specifiers
 
-# 全部自有代码在 include/softrenderer（含 io 的实现与 detail/ 私有头）。
+# 全部自有代码在 include（含 io 的实现与 detail/ 私有头）。
 # third/ 另有自己的 .clang-tidy 关闭全部检查。
-HeaderFilterRegex: '.*/include/softrenderer/.*'
+HeaderFilterRegex: '.*/include/.*'
 
 # 不自动改写源码：本项目要求格式化与静态检查分离，
 # 修复必须经人工判断（自动 fix 会绕过 review 并可能改变热路径语义）

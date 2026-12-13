@@ -12,16 +12,16 @@
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
-#include "softrenderer/core/float_framebuffer.h"
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/io/tga.h"
-#include "softrenderer/math/transform.h"
-#include "softrenderer/render/postprocess/post_processing.h"
-#include "softrenderer/render/raster/triangle.h"
-#include "softrenderer/resource/mesh.h"
-#include "softrenderer/resource/mesh_generator.h"
-#include "softrenderer/runtime/thread_pool.h"
-#include "softrenderer/math/barycentric.h"
+#include "core/float_framebuffer.h"
+#include "core/framebuffer.h"
+#include "io/tga.h"
+#include "math/transform.h"
+#include "render/postprocess/post_processing.h"
+#include "render/raster/triangle.h"
+#include "resource/mesh.h"
+#include "resource/mesh_generator.h"
+#include "runtime/thread_pool.h"
+#include "math/barycentric.h"
 
 // 本库公共符号正逐步迁入 namespace sr（见 docs/adr/ADR-001）。
 using namespace sr;

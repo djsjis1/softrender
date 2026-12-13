@@ -13,9 +13,9 @@
 #include <algorithm>
 #include <vector>
 
-#include "softrenderer/render/pipeline/forward_pipeline.h"
-#include "softrenderer/render/shader/shaders.h"
-#include "softrenderer/resource/mesh_generator.h"
+#include "render/pipeline/forward_pipeline.h"
+#include "render/shader/shaders.h"
+#include "resource/mesh_generator.h"
 
 using namespace sr;
 

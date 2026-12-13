@@ -9,12 +9,12 @@
 #include <limits>
 #include <vector>
 
-#include "softrenderer/core/image.h"
-#include "softrenderer/resource/cubemap.h"
-#include "softrenderer/resource/mesh.h"
-#include "softrenderer/resource/mesh_generator.h"
-#include "softrenderer/resource/texture.h"
-#include "softrenderer/resource/texture_generator.h"
+#include "core/image.h"
+#include "resource/cubemap.h"
+#include "resource/mesh.h"
+#include "resource/mesh_generator.h"
+#include "resource/texture.h"
+#include "resource/texture_generator.h"
 
 using namespace sr;
 

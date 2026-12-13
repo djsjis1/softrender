@@ -15,10 +15,10 @@
 #include <cstdio>
 #include <filesystem>
 #include <random>
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/io/tga.h"
-#include "softrenderer/render/raster/triangle.h"
-#include "softrenderer/render/draw2d/shape2d.h"
+#include "core/framebuffer.h"
+#include "io/tga.h"
+#include "render/raster/triangle.h"
+#include "render/draw2d/shape2d.h"
 
 using namespace sr;
 

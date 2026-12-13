@@ -34,7 +34,7 @@ flowchart LR
 ## 三、使用与错误
 
 ```cpp
-#include <softrenderer/scene/gltf_loader.h>
+#include <scene/gltf_loader.h>
 
 auto result = gltfloader::load("model.glb");
 if (!result.success) {
@@ -125,11 +125,11 @@ for (size_t i = 0; i < result.meshes.size(); ++i) {
 
 | 文件 | 职责 |
 | --- | --- |
-| `include/softrenderer/io/detail/gltf_accessor.h` | 非拥有、受校验的分量读取 |
-| `include/softrenderer/io/detail/gltf_mesh.h` | 类型/数量/索引校验与 Mesh 转换 |
-| `include/softrenderer/io/gltf_loader.h` | 文件入口、材质/纹理/节点/动画转换 |
-| `include/softrenderer/scene/scene_asset.h` | `GltfMaterial`、`GltfNode`、`GltfAnimation` 等类型 |
-| `include/softrenderer/io/tinygltf_impl.cpp` | tinygltf 实现，链接 `third_party_impl` |
+| `include/io/detail/gltf_accessor.h` | 非拥有、受校验的分量读取 |
+| `include/io/detail/gltf_mesh.h` | 类型/数量/索引校验与 Mesh 转换 |
+| `include/io/gltf_loader.h` | 文件入口、材质/纹理/节点/动画转换 |
+| `include/scene/scene_asset.h` | `GltfMaterial`、`GltfNode`、`GltfAnimation` 等类型 |
+| `include/io/tinygltf_impl.cpp` | tinygltf 实现，链接 `third_party_impl` |
 | `tests/unit/gltf_test.cpp` | 畸形输入、stride、索引和解码纹理测试 |
 | `examples/demo_pbr_material.cpp` | PBR 材质渲染 demo |
 

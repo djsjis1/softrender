@@ -7,7 +7,8 @@
 
 ## 零、2.0.0 现状（先读这一节）
 
-全部源码都在 `include/softrenderer/` 下：公共头按模块分目录，io 的实现（`*.cpp`）与私有头
+全部源码都在 `include/` 下：模块目录直接位于其下，没有 `softrenderer/` 前缀层
+（取舍见 [ADR-009](adr/ADR-009-drop-include-prefix.md)）；io 的实现（`*.cpp`）与私有头
 （`io/detail/`）同在 `io/` 里但不安装，见 [ADR-008](adr/ADR-008-io-single-tree-layout.md)。顶层已无 `src/`；
 旧路径（`src/raster`、`src/scene`、`src/shader`、`src/core`、`src/io`）已不存在，文中若出现即为历史描述。
 
@@ -80,7 +81,7 @@ graph TD
         PLAT["platform/win32_window.h"]
     end
 
-    subgraph L3["include/softrenderer（公共头 + io 实现，平台无关）"]
+    subgraph L3["include（公共头 + io 实现，平台无关）"]
         RASTER["render/raster 光栅化与渲染器"]
         SHADER["render/shader 可编程着色管线"]
         SCENE["scene 场景资源与加载"]
@@ -121,9 +122,9 @@ graph TD
 
 **分层规则（红线；通用分层约定见规则文件 `项目结构规范.md`「分层与依赖方向」）**：
 
-- 箭头只能自上而下。`include/softrenderer/` 中**任何文件都不得**
+- 箭头只能自上而下。`include/` 中**任何文件都不得**
   `#include <windows.h>` 或引用 Win32 API
-- 正式 include 入口为 `include/softrenderer/`，用法 `<softrenderer/core/framebuffer.h>`；
+- 正式 include 入口为 `include/`，用法 `<core/framebuffer.h>`；
   io 的实现与私有头（`io/*.cpp`、`io/detail/`）与公共头同树但不出现在安装包里
   （见 [ADR-004](adr/ADR-004-module-boundaries.md)、[ADR-008](adr/ADR-008-io-single-tree-layout.md)）
 - `platform/` 不属于渲染器本体，只对需要开窗的示例可见
@@ -133,7 +134,7 @@ graph TD
 
 实测的完整依赖边（`A -> B` 表示 A include B）：
 
-### include/softrenderer/math/（最底层，无外部依赖）
+### include/math/（最底层，无外部依赖）
 
 ```
 vec.h          → （叶子，仅标准库）
@@ -150,7 +151,7 @@ transform2d.h  → mat3.h, rect.h
 > `transform2d.h` 独立于 `transform.h`，是为了让 3D 投影（`transform.h` 只依赖 `mat4.h`）
 > 不被 2D 所需的 `mat3.h` / `rect.h` 污染依赖面。
 
-### include/softrenderer 的 core/ + io/ + runtime/（依赖 math/，io 可选依赖第三方）
+### include 的 core/ + io/ + runtime/（依赖 math/，io 可选依赖第三方）
 
 ```
 # core/
@@ -231,7 +232,7 @@ gltf_mesh.h         → io/detail/gltf_accessor.h, resource/mesh.h
 > ✅ **第三方解析器不外露**：`io/` 的公共头（`gltf_loader.h` / `obj_loader.h` / `image_loader.h`）
 > 只暴露 `sr::io` 的接口与 `resource/` / `scene/` 的公共类型，不 include `tinygltf.h` /
 > `tiny_obj_loader.h` / `stb_image.h`。解析器实现与相关类型收在 `third_party_impl` +
-> `include/softrenderer/io/`（`softrenderer_io` 把 third 头作为 **PRIVATE** include），因此下游只需 `-I include`。
+> `include/io/`（`softrenderer_io` 把 third 头作为 **PRIVATE** include），因此下游只需 `-I include`。
 
 ### render/pipeline/ + render/shader/（着色器契约与内置实现）
 
@@ -287,7 +288,7 @@ renderer2d.h      → core/blend.h, core/framebuffer.h, core/image.h, math/mat3.
 
 ## 四、核心数据流
 
-### 3D 渲染一帧（`Renderer::drawMesh`，`include/softrenderer/render/pipeline/renderer.h`）
+### 3D 渲染一帧（`Renderer::drawMesh`，`include/render/pipeline/renderer.h`）
 
 ```mermaid
 sequenceDiagram
@@ -332,7 +333,7 @@ sequenceDiagram
 这是一个**必须保持的契约**：任何修改包围盒计算或行指针用法的改动，都要重新确认
 clamp 仍然生效。
 
-### 2D 渲染（`Renderer2D`，`include/softrenderer/render/draw2d/renderer2d.h`）
+### 2D 渲染（`Renderer2D`，`include/render/draw2d/renderer2d.h`）
 
 ```mermaid
 graph LR
@@ -375,19 +376,19 @@ graph LR
 ### 实现单元分工（文件名即实现，不再有歧义）
 
 第三方库都是"头文件即实现"，每种 `*_IMPLEMENTATION` 宏在全程序只能定义一次。
-2.0.0 把它们收敛为 **三个** 实现单元，均位于 `include/softrenderer/io/` 并编入 `third_party_impl` 静态库：
+2.0.0 把它们收敛为 **三个** 实现单元，均位于 `include/io/` 并编入 `third_party_impl` 静态库：
 
 | 实现单元 | `#define` | 提供的符号 |
 | --- | --- | --- |
-| `include/softrenderer/io/stb_impl.cpp` | `STB_IMAGE_IMPLEMENTATION`、`STB_IMAGE_WRITE_IMPLEMENTATION` | **stb_image + stb_image_write** |
-| `include/softrenderer/io/tinygltf_impl.cpp` | `TINYGLTF_IMPLEMENTATION` | **tinygltf** |
-| `include/softrenderer/io/tinyobj_impl.cpp` | `TINYOBJLOADER_IMPLEMENTATION` | **tinyobjloader** |
+| `include/io/stb_impl.cpp` | `STB_IMAGE_IMPLEMENTATION`、`STB_IMAGE_WRITE_IMPLEMENTATION` | **stb_image + stb_image_write** |
+| `include/io/tinygltf_impl.cpp` | `TINYGLTF_IMPLEMENTATION` | **tinygltf** |
+| `include/io/tinyobj_impl.cpp` | `TINYOBJLOADER_IMPLEMENTATION` | **tinyobjloader** |
 
 要点：
 
 - **文件名与内容一致**：历史上有过 `third/tinygltf/tiny_gltf_impl.cpp` 实际只包含 stb 实现、
   `src/scene/gltf_loader_impl.cpp` 才包含 tinygltf 实现的错位，已在本轮整理掉。
-- **实现单元全部在 `include/softrenderer/io/`**：`third/` 只放 vendored 源码与许可证，不再放项目编写的包装单元。
+- **实现单元全部在 `include/io/`**：`third/` 只放 vendored 源码与许可证，不再放项目编写的包装单元。
 - **宏只定义一次**：任何新增实现单元必须并入 `third_party_impl`，不得在其它 TU 重复定义。
 - **实现不安装**：`third/` 与 `io/` 的 `*.cpp`、`io/detail/` 不进入安装产物（`consumer_installed` 用例断言）。
 
@@ -409,7 +410,7 @@ graph LR
 正式用法：
 
 ```cpp
-#include <softrenderer/core/framebuffer.h>
+#include <core/framebuffer.h>
 
 sr::Framebuffer fb(640, 480);
 sr::draw2d::fillRect(fb, 10, 10, 40, 20);   // 2D 图元
@@ -581,8 +582,8 @@ graph TD
 
 | 层 | 平台相关代码 | 隔离手段 |
 | --- | --- | --- |
-| `include/softrenderer/` | 无 | 约定 + 人工审查（**无编译期强制**） |
-| `include/softrenderer/render/raster/rasterizer_fast.h` | SSE2 intrinsics | `#if defined(__SSE2__) \|\| defined(_M_X64) \|\| ...` 编译期探测，非 x86 自动降级到标量版 |
+| `include/` | 无 | 约定 + 人工审查（**无编译期强制**） |
+| `include/render/raster/rasterizer_fast.h` | SSE2 intrinsics | `#if defined(__SSE2__) \|\| defined(_M_X64) \|\| ...` 编译期探测，非 x86 自动降级到标量版 |
 | `platform/win32_window.h` | 全部 Win32 | 整个文件包在 `#ifdef _WIN32` 内，非 Windows 平台展开为空 |
 | 实时窗口示例 | 使用 `Win32Window` | `examples/CMakeLists.txt` 以 `if(WIN32)` 守卫整个目标 |
 

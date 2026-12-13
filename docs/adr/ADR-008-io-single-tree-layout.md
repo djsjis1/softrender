@@ -6,6 +6,9 @@
 - 决策版本：2026-12-14
 - 采纳依据：本人决策 2026-12-14（用户明确指令：把 `src/softrenderer/io` 与 `include/softrenderer/io` 合并成一个文件夹）
 
+> **前缀层部分已被 [ADR-009](ADR-009-drop-include-prefix.md) 取代（2026-12-14）**：本文中的 `include/softrenderer/io/`
+> 现为 `include/io/`；单树布局与 `detail/` 私有头规则本身不变。
+
 ## 背景与问题
 
 ADR-004 选择了「公共 `include/` + 私有 `src/`」。落地后 `src/` 只剩一个子目录：

@@ -28,17 +28,17 @@
 // ============================================================
 #include <gtest/gtest.h>
 
-#include "softrenderer/core/blend.h"
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/math/rect.h"
-#include "softrenderer/render/pipeline/renderer.h"
-#include "softrenderer/render/draw2d/renderer2d.h"
-#include "softrenderer/scene/camera.h"
-#include "softrenderer/resource/mesh.h"
-#include "softrenderer/resource/texture.h"
-#include "softrenderer/render/shader/shaders.h"
-#include "softrenderer/resource/mesh_generator.h"
-#include "softrenderer/resource/texture_generator.h"
+#include "core/blend.h"
+#include "core/framebuffer.h"
+#include "math/rect.h"
+#include "render/pipeline/renderer.h"
+#include "render/draw2d/renderer2d.h"
+#include "scene/camera.h"
+#include "resource/mesh.h"
+#include "resource/texture.h"
+#include "render/shader/shaders.h"
+#include "resource/mesh_generator.h"
+#include "resource/texture_generator.h"
 #include "support/pixel_regression.h"
 
 using namespace sr;

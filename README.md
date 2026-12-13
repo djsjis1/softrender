@@ -2,13 +2,13 @@
 
 基于 C++23 的教学型 CPU 软件渲染器：从画线、三角形光栅化，到可编程着色、PBR、IBL、骨骼动画和后处理。不依赖 OpenGL、DirectX 或 Vulkan。
 
-2.0.0 起按职责分层：公共头统一在 `include/softrenderer/`，按组件导出
+2.0.0 起按职责分层：公共头统一在 `include/`，按组件导出
 `SoftRenderer::core` / `::render` / `::scene` / `::io` / `::runtime` / 可选 `::entt`。
 找缓冲只进 `core`，找绘制只进 `render`，找资源加载只进 `io`；核心渲染无需接入文件解析、线程或窗口。
 
 ```cpp
-#include <softrenderer/core/framebuffer.h>
-#include <softrenderer/render/pipeline/renderer.h>
+#include <core/framebuffer.h>
+#include <render/pipeline/renderer.h>
 
 Framebuffer fb(800, 600);
 Renderer renderer(800, 600);   // 只用 render + core 即可绘制
@@ -18,7 +18,7 @@ Renderer renderer(800, 600);   // 只用 render + core 即可绘制
 后处理可注入线程池分条并行，见 `examples/demo_forward.cpp`）：
 
 ```cpp
-#include <softrenderer/render/pipeline/forward_pipeline.h>
+#include <render/pipeline/forward_pipeline.h>
 
 ForwardPipeline pipeline(800, 600);
 pipeline.view = ...;  pipeline.proj = ...;
@@ -102,7 +102,7 @@ find_package(SoftRenderer 2.0 CONFIG REQUIRED)
 target_link_libraries(your_target PRIVATE SoftRenderer::softrenderer)
 ```
 
-配置下游工程时通过 `-DCMAKE_PREFIX_PATH=<安装前缀>` 指定路径。安装树可整体移动；源码和安装模式统一使用 `#include <softrenderer/version.h>`。
+配置下游工程时通过 `-DCMAKE_PREFIX_PATH=<安装前缀>` 指定路径。安装树可整体移动；源码和安装模式统一使用 `#include <version.h>`。
 
 ## 裸机与嵌入式
 
@@ -122,8 +122,8 @@ renderer.setExternalVertexCache(g_vcache, g_vstamps, kMaxVerts);  // 顶点缓�
 
 | 路径 | 职责 |
 | --- | --- |
-| `include/softrenderer/` | 数学、缓冲、渲染管线、资源、场景、运行时、IO 声明（公共头唯一入口） |
-| `include/softrenderer/io/` | 文件加载的声明与实现（`softrenderer_io` 静态库）；私有头在 `io/detail/`，均不对外暴露第三方头 |
+| `include/` | 数学、缓冲、渲染管线、资源、场景、运行时、IO 声明（公共头唯一入口） |
+| `include/io/` | 文件加载的声明与实现（`softrenderer_io` 静态库）；私有头在 `io/detail/`，均不对外暴露第三方头 |
 | `platform/` | Windows 显示与输入后端（不属于库，只供实时窗口示例与练习使用） |
 | `examples/`, `practice/` | 示例与练习，各自维护 CMake 目标 |
 | `benchmarks/` | 可选基准与压测探针（`SR_BUILD_BENCHMARKS=ON`） |

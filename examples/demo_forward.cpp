@@ -12,12 +12,12 @@
 #include <filesystem>
 #include <memory>
 
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/io/tga.h"
-#include "softrenderer/render/pipeline/forward_pipeline.h"
-#include "softrenderer/render/shader/advanced_shaders.h"
-#include "softrenderer/resource/mesh_generator.h"
-#include "softrenderer/runtime/thread_pool.h"
+#include "core/framebuffer.h"
+#include "io/tga.h"
+#include "render/pipeline/forward_pipeline.h"
+#include "render/shader/advanced_shaders.h"
+#include "resource/mesh_generator.h"
+#include "runtime/thread_pool.h"
 
 using namespace sr;
 

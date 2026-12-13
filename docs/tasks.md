@@ -22,7 +22,7 @@
 | 阴影贴图收敛进库 | 公共 API 已定并入库：`render/pipeline/shadow_pass.h` 的 `renderShadowPass`，`ForwardPipeline` 已接入；`stage10_shadow` 作为教学参考保留手写流程，不迁移 |
 | 测试目录分层与覆盖率接入 | 单元测试拆分完成，覆盖率由 CI coverage job 产出并做棘轮门禁 |
 | 全局命名空间收敛 | 类型全部迁入 `sr`，`namespace_sentinel.cpp` 作为门禁 |
-| 分层解耦与组件发布 | 公共头迁入 `include/softrenderer/`，组件化 CMake，消费工程验收通过 |
+| 分层解耦与组件发布 | 公共头迁入 `include/`，组件化 CMake，消费工程验收通过 |
 | 像素格式抽象 | RGBA8888 / RGB565 / Gray8，见 [ADR-005](adr/ADR-005-pixel-formats.md) |
 | 裸机契约 | 公共头禁 `throw`/RTTI，逐头 `-fno-exceptions` 编译 + 文本级 throw 扫描，见 [ADR-007](adr/ADR-007-baremetal-freestanding.md) |
 

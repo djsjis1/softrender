@@ -16,14 +16,14 @@
 #include <cstdio>
 #include <filesystem>
 #include <random>
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/io/tga.h"
-#include "softrenderer/math/transform.h"
-#include "softrenderer/render/raster/triangle.h"
-#include "softrenderer/resource/mesh.h"
-#include "softrenderer/io/obj_loader.h"
-#include "softrenderer/resource/mesh_generator.h"
-#include "softrenderer/render/draw2d/shape2d.h"
+#include "core/framebuffer.h"
+#include "io/tga.h"
+#include "math/transform.h"
+#include "render/raster/triangle.h"
+#include "resource/mesh.h"
+#include "io/obj_loader.h"
+#include "resource/mesh_generator.h"
+#include "render/draw2d/shape2d.h"
 
 using namespace sr;
 

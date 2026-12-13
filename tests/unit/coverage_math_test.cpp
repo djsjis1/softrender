@@ -3,9 +3,9 @@
 #include <climits>
 #include <limits>
 
-#include "softrenderer/render/raster/coverage.h"
-#include "softrenderer/render/pipeline/msaa_renderer.h"
-#include "softrenderer/render/raster/rasterizer_fast.h"
+#include "render/raster/coverage.h"
+#include "render/pipeline/msaa_renderer.h"
+#include "render/raster/rasterizer_fast.h"
 
 using namespace sr;
 

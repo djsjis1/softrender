@@ -17,14 +17,14 @@
 #include <filesystem>
 #include <thread>
 #include <vector>
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/io/tga.h"
-#include "softrenderer/math/transform.h"
-#include "softrenderer/render/raster/triangle.h"
-#include "softrenderer/resource/mesh.h"
-#include "softrenderer/render/shader/shaders.h"
-#include "softrenderer/resource/mesh_generator.h"
-#include "softrenderer/math/barycentric.h"
+#include "core/framebuffer.h"
+#include "io/tga.h"
+#include "math/transform.h"
+#include "render/raster/triangle.h"
+#include "resource/mesh.h"
+#include "render/shader/shaders.h"
+#include "resource/mesh_generator.h"
+#include "math/barycentric.h"
 
 using namespace sr;
 

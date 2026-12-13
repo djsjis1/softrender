@@ -20,20 +20,20 @@
 #include <cstdlib>
 #include <vector>
 
-#include "softrenderer/core/color.h"
-#include "softrenderer/core/depthbuffer.h"
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/core/framebuffer_convert.h"
-#include "softrenderer/core/image.h"
-#include "softrenderer/core/pixel_format.h"
-#include "softrenderer/math/vec.h"
-#include "softrenderer/render/draw2d/blit2d.h"
-#include "softrenderer/render/draw2d/shape2d.h"
-#include "softrenderer/render/pipeline/renderer.h"
-#include "softrenderer/render/pipeline/shader.h"
-#include "softrenderer/render/raster/rasterizer_fast.h"
-#include "softrenderer/render/raster/triangle.h"
-#include "softrenderer/resource/mesh.h"
+#include "core/color.h"
+#include "core/depthbuffer.h"
+#include "core/framebuffer.h"
+#include "core/framebuffer_convert.h"
+#include "core/image.h"
+#include "core/pixel_format.h"
+#include "math/vec.h"
+#include "render/draw2d/blit2d.h"
+#include "render/draw2d/shape2d.h"
+#include "render/pipeline/renderer.h"
+#include "render/pipeline/shader.h"
+#include "render/raster/rasterizer_fast.h"
+#include "render/raster/triangle.h"
+#include "resource/mesh.h"
 
 using namespace sr;
 

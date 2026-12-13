@@ -13,15 +13,15 @@
 #include <cstdio>
 #include <filesystem>
 #include <vector>
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/io/tga.h"
-#include "softrenderer/render/pipeline/renderer.h"
-#include "softrenderer/scene/camera.h"
-#include "softrenderer/resource/mesh.h"
-#include "softrenderer/resource/texture.h"
-#include "softrenderer/render/shader/shaders.h"
-#include "softrenderer/resource/mesh_generator.h"
-#include "softrenderer/resource/texture_generator.h"
+#include "core/framebuffer.h"
+#include "io/tga.h"
+#include "render/pipeline/renderer.h"
+#include "scene/camera.h"
+#include "resource/mesh.h"
+#include "resource/texture.h"
+#include "render/shader/shaders.h"
+#include "resource/mesh_generator.h"
+#include "resource/texture_generator.h"
 
 using namespace sr;
 

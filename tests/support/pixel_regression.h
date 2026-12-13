@@ -4,9 +4,9 @@
 #include <string>
 #include <vector>
 
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/io/image_loader.h"
-#include "softrenderer/io/image_write.h"
+#include "core/framebuffer.h"
+#include "io/image_loader.h"
+#include "io/image_write.h"
 
 // ============================================================
 // 像素级回归测试工具

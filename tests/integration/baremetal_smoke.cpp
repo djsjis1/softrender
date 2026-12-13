@@ -20,12 +20,12 @@
 #include <new>
 #include <stdexcept>
 
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/render/pipeline/clip.h"
-#include "softrenderer/render/pipeline/forward_pipeline.h"
-#include "softrenderer/render/pipeline/renderer.h"
-#include "softrenderer/render/shader/shaders.h"
-#include "softrenderer/resource/mesh_generator.h"
+#include "core/framebuffer.h"
+#include "render/pipeline/clip.h"
+#include "render/pipeline/forward_pipeline.h"
+#include "render/pipeline/renderer.h"
+#include "render/shader/shaders.h"
+#include "resource/mesh_generator.h"
 
 namespace
 {

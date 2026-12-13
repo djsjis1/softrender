@@ -9,7 +9,7 @@
 #include <entt/entt.hpp>
 #include <type_traits>
 
-#include "softrenderer/scene/components.h"
+#include "scene/components.h"
 
 using namespace sr;
 

@@ -20,9 +20,9 @@
 #include <string>
 #include <vector>
 
-#include "softrenderer/io/gltf_loader.h"
-#include "softrenderer/scene/animation_player.h"
-#include "softrenderer/scene/scene_asset.h"
+#include "io/gltf_loader.h"
+#include "scene/animation_player.h"
+#include "scene/scene_asset.h"
 
 using namespace sr;
 

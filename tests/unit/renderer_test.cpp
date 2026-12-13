@@ -1,8 +1,8 @@
 /** @file renderer_test.cpp
  *  @brief 验证 discard、深度提交与遮挡顺序的公共渲染行为。
  */
-#include "softrenderer/render/pipeline/renderer.h"
-#include "softrenderer/render/pipeline/surface_shader.h"
+#include "render/pipeline/renderer.h"
+#include "render/pipeline/surface_shader.h"
 
 #include <gtest/gtest.h>
 

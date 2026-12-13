@@ -9,6 +9,6 @@ set(SOFTRENDERER_VERSION "${PROJECT_VERSION}")
 # 生成版本头文件
 configure_file(
     ${CMAKE_CURRENT_SOURCE_DIR}/cmake/version.h.in
-    ${CMAKE_CURRENT_BINARY_DIR}/generated/softrenderer/version.h
+    ${CMAKE_CURRENT_BINARY_DIR}/generated/version.h
     @ONLY
 )

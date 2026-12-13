@@ -14,14 +14,14 @@
 #include <filesystem>
 #include <vector>
 
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/core/msaa_framebuffer.h"
-#include "softrenderer/io/tga.h"
-#include "softrenderer/math/transform.h"
-#include "softrenderer/render/pipeline/msaa_renderer.h"
-#include "softrenderer/resource/mesh.h"
-#include "softrenderer/render/shader/shaders.h"
-#include "softrenderer/resource/mesh_generator.h"
+#include "core/framebuffer.h"
+#include "core/msaa_framebuffer.h"
+#include "io/tga.h"
+#include "math/transform.h"
+#include "render/pipeline/msaa_renderer.h"
+#include "resource/mesh.h"
+#include "render/shader/shaders.h"
+#include "resource/mesh_generator.h"
 
 // 本库公共符号正逐步迁入 namespace sr（见 docs/adr/ADR-001）。
 using namespace sr;

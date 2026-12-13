@@ -16,8 +16,8 @@
 # （架构文档的依赖图就在代码块里）。判定条件三条：
 #   ① 至少含一个斜杠 —— 裸文件名（`mesh.h`）在模块表里靠目录上下文才成立，
 #      无上下文无法判定归属，跳过；
-#   ② 不以 softrenderer/ include/ third/ 开头 —— 那是 #include 的写法或第三方；
-#   ③ 解析基址依次尝试 include/softrenderer/ 与仓库根（私有实现 detail/ 按同样规则解析）。
+#   ② 不以 include/ third/ 开头 —— 那是完整路径写法或第三方；
+#   ③ 解析基址依次尝试 include/ 与仓库根（私有实现 detail/ 按同样规则解析）。
 # ============================================================
 
 cmake_minimum_required(VERSION 3.20)
@@ -57,17 +57,13 @@ foreach(doc IN LISTS DOC_FILES)
 
         # #include 写法与第三方头不按公共头路径校验；
         # path/to/xxx.h 是规则文件里的模板占位，不是真路径
-        if(token MATCHES "^(softrenderer|include|third|path/to)/")
-            continue()
-        endif()
-        list(FIND token "softrenderer/" has_prefix)
-        if(NOT has_prefix EQUAL -1)
+        if(token MATCHES "^(include|third|path/to)/")
             continue()
         endif()
 
         math(EXPR CHECKED "${CHECKED} + 1")
         set(found FALSE)
-        foreach(base "include/softrenderer" "")
+        foreach(base "include" "")
             if(base STREQUAL "")
                 set(candidate "${SR_SOURCE_DIR}/${token}")
             else()
@@ -98,14 +94,14 @@ endforeach()
 # 头文件本身也要把 .hpp 纳入扫描范围：将来新增的 .hpp 公共头若只扫 *.h，
 # 它的注释就完全无人校验。
 file(GLOB_RECURSE SR_PUBLIC_HEADERS
-    "${SR_SOURCE_DIR}/include/softrenderer/*.h"
-    "${SR_SOURCE_DIR}/include/softrenderer/*.hpp")
+    "${SR_SOURCE_DIR}/include/*.h"
+    "${SR_SOURCE_DIR}/include/*.hpp")
 set(SR_HEADER_MISSES "")
 set(SR_HEADER_CHECKED 0)
 foreach(hdr IN LISTS SR_PUBLIC_HEADERS)
     file(READ "${hdr}" content)
     # 与文档同口径：至少一个斜杠才算路径（裸文件名无上下文无法判定归属）。
-    # 此处比文档段宽：额外接纳 .hpp 与 .cpp（头注释会写「实现在 include/softrenderer/io/xxx.cpp」），
+    # 此处比文档段宽：额外接纳 .hpp 与 .cpp（头注释会写「实现在 include/io/xxx.cpp」），
     # 路径段允许大写（将来若引入 Vec2f.h 这类名字不会被静默跳过）。
     # 扩展名后面要求跟非标识符字符，否则 entt/entt.hpp 会被截成 entt/entt.h
     # 变成假阳性；匹配到的尾随字符随后剥掉。
@@ -120,12 +116,12 @@ foreach(hdr IN LISTS SR_PUBLIC_HEADERS)
         list(APPEND seen "${token}")
         # 第三方头目录一律跳过：注释里提到 entt/nlohmann/tinygltf/stb 是在
         # 说明用法，不是项目内文件，纳入校验只会制造必然误报。
-        if(token MATCHES "^(softrenderer|include|third|path/to|entt|nlohmann|tinygltf|stb)/")
+        if(token MATCHES "^(include|third|path/to|entt|nlohmann|tinygltf|stb)/")
             continue()
         endif()
         math(EXPR SR_HEADER_CHECKED "${SR_HEADER_CHECKED} + 1")
         set(found FALSE)
-        foreach(base "include/softrenderer" "")
+        foreach(base "include" "")
             if(base STREQUAL "")
                 set(candidate "${SR_SOURCE_DIR}/${token}")
             else()

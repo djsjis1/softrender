@@ -4,24 +4,24 @@
  *  刻意不包含任何第三方解析器类型（tinygltf / tinyobj / stbi / entt / json），
  *  证明公共头对下游是自洽的；加载失败路径同时验证 io 组件的链接与错误文本。
  */
-#include <softrenderer/version.h>
+#include <version.h>
 
 #include <atomic>
 #include <string>
 
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/core/image.h"
-#include "softrenderer/io/gltf_loader.h"
-#include "softrenderer/io/image_write.h"
-#include "softrenderer/io/obj_loader.h"
-#include "softrenderer/math/barycentric.h"
-#include "softrenderer/render/draw2d/renderer2d.h"
-#include "softrenderer/render/pipeline/msaa_renderer.h"
-#include "softrenderer/resource/mesh_generator.h"
-#include "softrenderer/runtime/command_buffer.h"
-#include "softrenderer/runtime/resource_cache.h"
-#include "softrenderer/runtime/thread_pool.h"
-#include "softrenderer/scene/animation_player.h"
+#include "core/framebuffer.h"
+#include "core/image.h"
+#include "io/gltf_loader.h"
+#include "io/image_write.h"
+#include "io/obj_loader.h"
+#include "math/barycentric.h"
+#include "render/draw2d/renderer2d.h"
+#include "render/pipeline/msaa_renderer.h"
+#include "resource/mesh_generator.h"
+#include "runtime/command_buffer.h"
+#include "runtime/resource_cache.h"
+#include "runtime/thread_pool.h"
+#include "scene/animation_player.h"
 
 using namespace sr;
 

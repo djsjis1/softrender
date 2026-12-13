@@ -6,7 +6,7 @@
 #include "gltf_convert.h"
 #include "gltf_mesh.h"
 #include "gltf_test_helpers.h"
-#include "softrenderer/io/gltf_loader.h"
+#include "io/gltf_loader.h"
 
 using namespace sr;
 

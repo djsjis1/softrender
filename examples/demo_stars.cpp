@@ -15,12 +15,12 @@
 #include <random>
 #include <vector>
 
-#include "softrenderer/core/color.h"
-#include "softrenderer/core/float_framebuffer.h"
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/io/tga.h"
-#include "softrenderer/math/vec.h"
-#include "softrenderer/render/postprocess/post_processing.h"
+#include "core/color.h"
+#include "core/float_framebuffer.h"
+#include "core/framebuffer.h"
+#include "io/tga.h"
+#include "math/vec.h"
+#include "render/postprocess/post_processing.h"
 
 // 本库公共符号正逐步迁入 namespace sr（见 docs/adr/ADR-001）。
 // 示例属于应用代码，用 using-directive 比逐处写 sr:: 前缀更接近真实集成方式。

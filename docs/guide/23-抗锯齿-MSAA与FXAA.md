@@ -49,7 +49,7 @@ MSAA 需要多样本缓冲，且对纹理边缘、透明物体无能为力。FXA
 | FXAA 参数 | 同文件常量 `FXAA_EDGE_THRESHOLD`（1/8）、`FXAA_EDGE_THRESHOLD_MIN`（1/128）、`FXAA_SEARCH_STEPS`（8） |
 
 ```cpp
-#include <softrenderer/render/postprocess/post_processing.h>
+#include <render/postprocess/post_processing.h>
 
 Framebuffer aaResult(W, H);
 sr::postprocess::fxaa(srcFramebuffer, aaResult);

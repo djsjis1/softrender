@@ -4,9 +4,9 @@
 #include <cstdio>
 #include <vector>
 
-#include "softrenderer/render/pipeline/renderer.h"
-#include "softrenderer/render/shader/shaders.h"
-#include "softrenderer/resource/mesh_generator.h"
+#include "render/pipeline/renderer.h"
+#include "render/shader/shaders.h"
+#include "resource/mesh_generator.h"
 
 using namespace sr;
 

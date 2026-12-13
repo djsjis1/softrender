@@ -7,7 +7,7 @@
 | 我想… | 看哪里 |
 | --- | --- |
 | 从零学渲染 | [00 导读](guide/00-导读.md) 的 14 阶段路线 → `guide/` 顺着读 |
-| 理解某个模块、找某个头文件 | [modules.md](modules.md) → `include/softrenderer/` 对应目录 → `guide/` 对应篇 |
+| 理解某个模块、找某个头文件 | [modules.md](modules.md) → `include/` 对应目录 → `guide/` 对应篇 |
 | 看分层与依赖红线 | [architecture.md](architecture.md) |
 | 构建、测试、集成、安装 | [03 构建集成与安装导出](engineering/03-构建集成与安装导出.md) |
 | 知道什么东西放在哪 | [04 项目文件结构](engineering/04-项目文件结构.md) |

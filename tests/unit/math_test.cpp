@@ -1,7 +1,7 @@
 // ============================================================
 // 数学模块单元测试：向量、矩阵、四元数、矩形、投影变换与重心坐标
 //
-// 覆盖 include/softrenderer/math/ 全部公共头。
+// 覆盖 include/math/ 全部公共头。
 // 插值类断言一律使用互不相等的顶点值与非对称采样点。
 // ============================================================
 #include <gtest/gtest.h>
@@ -10,15 +10,15 @@
 #include <limits>
 #include <type_traits>
 
-#include "softrenderer/math/barycentric.h"
-#include "softrenderer/math/mat3.h"
-#include "softrenderer/math/mat4.h"
-#include "softrenderer/math/quat.h"
-#include "softrenderer/math/rect.h"
-#include "softrenderer/math/scalar.h"
-#include "softrenderer/math/transform.h"
-#include "softrenderer/math/transform2d.h"
-#include "softrenderer/math/vec.h"
+#include "math/barycentric.h"
+#include "math/mat3.h"
+#include "math/mat4.h"
+#include "math/quat.h"
+#include "math/rect.h"
+#include "math/scalar.h"
+#include "math/transform.h"
+#include "math/transform2d.h"
+#include "math/vec.h"
 
 using namespace sr;
 

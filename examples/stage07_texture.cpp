@@ -13,16 +13,16 @@
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
-#include "softrenderer/core/depthbuffer.h"
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/io/tga.h"
-#include "softrenderer/math/transform.h"
-#include "softrenderer/render/raster/triangle.h"
-#include "softrenderer/resource/mesh.h"
-#include "softrenderer/resource/texture.h"
-#include "softrenderer/resource/mesh_generator.h"
-#include "softrenderer/resource/texture_generator.h"
-#include "softrenderer/math/barycentric.h"
+#include "core/depthbuffer.h"
+#include "core/framebuffer.h"
+#include "io/tga.h"
+#include "math/transform.h"
+#include "render/raster/triangle.h"
+#include "resource/mesh.h"
+#include "resource/texture.h"
+#include "resource/mesh_generator.h"
+#include "resource/texture_generator.h"
+#include "math/barycentric.h"
 
 using namespace sr;
 

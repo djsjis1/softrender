@@ -1,6 +1,6 @@
 # 25 · 后处理管线：HDR、Bloom、SSAO 与全屏效果
 
-> PBR + 强光产生远超 1.0 的 HDR 值，8 位屏幕显示不了。后处理在"渲染完之后、显示之前"对整张图做全屏操作：色调映射把 HDR 压回 LDR，Bloom 让亮区产生光晕，SSAO 给缝隙加上接触暗影，DOF/暗角/色差做镜头模拟。全部算子位于 `include/softrenderer/render/postprocess/post_processing.h` 的 `namespace sr::postprocess`。
+> PBR + 强光产生远超 1.0 的 HDR 值，8 位屏幕显示不了。后处理在"渲染完之后、显示之前"对整张图做全屏操作：色调映射把 HDR 压回 LDR，Bloom 让亮区产生光晕，SSAO 给缝隙加上接触暗影，DOF/暗角/色差做镜头模拟。全部算子位于 `include/render/postprocess/post_processing.h` 的 `namespace sr::postprocess`。
 
 ## 一、为什么需要浮点帧缓冲
 
@@ -41,7 +41,7 @@ $$\text{ACES}(x) = \frac{x(2.51x+0.03)}{x(2.43x+0.59)+0.14}$$
 | `SSAO::blur(aoIn, W, H, aoOut, radius)` | 降噪后再合成 |
 
 ```cpp
-#include <softrenderer/render/postprocess/post_processing.h>
+#include <render/postprocess/post_processing.h>
 
 sr::postprocess::SSAO ssao;
 ssao.configure({/*sampleCount=*/16, /*radius=*/0.5f, /*bias=*/0.025f, /*noiseSize=*/4});

@@ -5,7 +5,7 @@
             "includePath": [
                 "${workspaceFolder}",
                 "${workspaceFolder}/include",
-                "${workspaceFolder}/include/softrenderer/io/detail",
+                "${workspaceFolder}/include/io/detail",
                 "${workspaceFolder}/build/generated",
                 "${workspaceFolder}/third",
                 "${workspaceFolder}/third/stb",

@@ -15,15 +15,15 @@
 #include <string>
 #include <vector>
 
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/runtime/profiler.h"
-#include "softrenderer/io/tga.h"
-#include "softrenderer/math/transform.h"
-#include "softrenderer/render/pipeline/renderer.h"
-#include "softrenderer/scene/camera.h"
-#include "softrenderer/io/gltf_loader.h"
-#include "softrenderer/resource/mesh.h"
-#include "softrenderer/render/shader/shaders.h"
+#include "core/framebuffer.h"
+#include "runtime/profiler.h"
+#include "io/tga.h"
+#include "math/transform.h"
+#include "render/pipeline/renderer.h"
+#include "scene/camera.h"
+#include "io/gltf_loader.h"
+#include "resource/mesh.h"
+#include "render/shader/shaders.h"
 
 using namespace sr;
 

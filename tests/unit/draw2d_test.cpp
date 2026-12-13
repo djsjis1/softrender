@@ -8,13 +8,13 @@
 #include <cmath>
 #include <limits>
 
-#include "softrenderer/core/color.h"
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/core/image.h"
-#include "softrenderer/math/mat3.h"
-#include "softrenderer/render/draw2d/blit2d.h"
-#include "softrenderer/render/draw2d/renderer2d.h"
-#include "softrenderer/render/draw2d/shape2d.h"
+#include "core/color.h"
+#include "core/framebuffer.h"
+#include "core/image.h"
+#include "math/mat3.h"
+#include "render/draw2d/blit2d.h"
+#include "render/draw2d/renderer2d.h"
+#include "render/draw2d/shape2d.h"
 
 using namespace sr;
 
@@ -190,6 +190,40 @@ TEST(Renderer2D, TextScaleAmplifiesGlyphPixels)
     EXPECT_EQ(countLit(large), smallLit * 4);
 }
 
+// 世界坐标含 NaN 时，经 deviceTransform 后仍是 NaN：
+// `(int)std::round/floor` 是 UB，必须在取整前拦掉。
+TEST(Renderer2D, NaNCoordinatesWriteNoPixels)
+{
+    Framebuffer fb(32, 32, sr::colors::black);
+    Renderer2D r;
+    r.begin(fb);
+    r.setBlend(BlendMode::Opaque);
+    r.setColor(sr::colors::white);
+
+    const float nan = std::numeric_limits<float>::quiet_NaN();
+    r.point(nan, 16.0f);
+    r.fillRect(nan, 16.0f, 8.0f, 8.0f);
+    r.circle(nan, 16.0f, 4.0f);
+    r.rectGradient(nan, 16.0f, 8.0f, 8.0f, sr::colors::white, sr::colors::red);
+    r.roundedRect(nan, 16.0f, 8.0f, 8.0f, 3.0f, 2.0f);
+    r.polygon({{nan, 16.0f}, {16.0f, 16.0f}, {16.0f, 24.0f}}, true, 2.0f);
+
+    sr::Image img;
+    img.width = 2;
+    img.height = 2;
+    img.pixels.assign(4, sr::colors::white);
+    const Texture tex(img);
+    r.texture(tex, nan, 16.0f, 8.0f, 8.0f);
+
+    int lit = 0;
+    for (int y = 0; y < 32; ++y)
+        for (int x = 0; x < 32; ++x)
+            if (fb.getPixel(x, y).r != 0)
+                ++lit;
+    EXPECT_EQ(lit, 0) << "非有限坐标不得写入任何像素";
+    r.end();
+}
+
 // 非有限的坐标/半径不得进入 int(floor(...))，也不得画出任何像素。
 TEST(Shape2D, NonFiniteParametersAreIgnored)
 {
@@ -210,6 +244,18 @@ TEST(Shape2D, NonFiniteParametersAreIgnored)
             if (fb.getPixel(x, y).r != 0)
                 ++painted;
     EXPECT_EQ(painted, 0);
+}
+
+// 宽高各 1e38 各自有限，但 `x + w` 会溢出成 inf：
+// 必须先夹到屏幕范围再取整，否则 (int)std::ceil(inf) 是 UB，
+// 而且整块 1e38 的包围盒会把循环变成实质死循环。
+TEST(Shape2D, HugeExtentStaysInsideScreen)
+{
+    Framebuffer fb(32, 32, sr::colors::black);
+    sr::draw2d::fillRoundedRect(fb, 0.0f, 0.0f, 1e38f, 1e38f, 4.0f, sr::colors::white);
+
+    EXPECT_EQ(fb.getPixel(16, 16).r, 255) << "屏幕内应被填充";
+    EXPECT_EQ(fb.getPixel(31, 31).r, 255) << "屏幕角落仍应被填充";
 }
 
 // 完全透明的 AA 线段不得画出任何像素（旧实现未把源 alpha 乘进边缘权重）。
@@ -366,6 +412,70 @@ TEST(Draw2D, BlitFramebufferRespectsOffset)
     EXPECT_EQ(dst.getPixel(5, 5).r, 255); // 覆盖区右上
     EXPECT_EQ(dst.getPixel(1, 1).r, 0);   // 偏移之外
     EXPECT_EQ(dst.getPixel(6, 6).r, 0);   // 4x4 只覆盖 [2,6)
+}
+
+// 源矩形重载：只搬运 src 的一块，其余部分不参与。
+TEST(Draw2D, BlitFramebufferRectCopiesOnlySourceSubRect)
+{
+    Framebuffer dst(10, 10, colors::black);
+    Framebuffer src(6, 6, colors::black);
+    // 源图只有左上 3×3 是白的，用来区分"取到了源图的哪一块"
+    draw2d::fillRect(src, 0, 3, 3, 3, colors::white);
+
+    draw2d::blitFramebuffer(dst, src, Recti(0, 3, 3, 3), 1, 1);
+
+    EXPECT_EQ(dst.getPixel(1, 1).r, 255); // 白块左下
+    EXPECT_EQ(dst.getPixel(3, 3).r, 255); // 白块右上
+    EXPECT_EQ(dst.getPixel(0, 0).r, 0);   // 目标偏移之外
+    EXPECT_EQ(dst.getPixel(4, 4).r, 0);   // 3×3 只覆盖 [1,4)
+}
+
+// 源矩形越界属外部输入：必须夹到源尺寸内，少贴而不是越界读。
+TEST(Draw2D, BlitFramebufferRectClampsToSourceSize)
+{
+    Framebuffer dst(8, 8, colors::black);
+    Framebuffer src(4, 4, colors::white);
+
+    draw2d::blitFramebuffer(dst, src, Recti(-2, -2, 100, 100), 0, 0);
+
+    EXPECT_EQ(dst.getPixel(0, 0).r, 255);
+    EXPECT_EQ(dst.getPixel(3, 3).r, 255);
+    EXPECT_EQ(dst.getPixel(4, 4).r, 0);
+}
+
+// 变换矩阵含 NaN：det 亦为 NaN，`abs(det) < eps` 为假会漏拦，
+// 旧实现会继续走 (int)std::floor 即 UB。必须显式拒绝。
+TEST(Draw2D, BlitImageTransformedRejectsNaNMatrix)
+{
+    Framebuffer fb(16, 16, colors::black);
+    Image img;
+    img.width = 4;
+    img.height = 4;
+    img.pixels.assign(16, colors::white);
+
+    Mat3 bad = Mat3::identity();
+    bad.m[0][0] = std::numeric_limits<float>::quiet_NaN();
+    draw2d::blitImageTransformed(fb, img, bad, colors::white, false);
+
+    EXPECT_EQ(fb.getPixel(8, 8).r, 0) << "非有限矩阵不得写入任何像素";
+}
+
+// 矩阵元素有限但四角达 1e30：直接 (long long)4e30 是 UB。
+// 钳到屏幕范围后应正常出图（x 被拉成竖条，y 只在图高内），而不是崩溃或涂屏。
+TEST(Draw2D, BlitImageTransformedHandlesHugeFiniteScale)
+{
+    Framebuffer fb(16, 16, colors::black);
+    Image img;
+    img.width = 4;
+    img.height = 4;
+    img.pixels.assign(16, colors::white);
+
+    Mat3 huge = Mat3::identity();
+    huge.m[0][0] = 1e30f;
+    draw2d::blitImageTransformed(fb, img, huge, colors::white, false);
+
+    EXPECT_EQ(fb.getPixel(1, 1).r, 255) << "x 拉伸后仍应取到图内像素";
+    EXPECT_EQ(fb.getPixel(1, 5).r, 0) << "y 超出图高的部分不画";
 }
 
 // 缩放 blit 的源坐标必须落回图内，且象限对应不翻转（图像与帧缓冲都是 y 向上）。

@@ -65,9 +65,9 @@ VS 生成器的产物在 `build/bin/Release/`，单配置生成器在 `build/bin
 
 ## 红线（违反即 CI 失败或评审不通过）
 
-1. **依赖只向下**：math ← core ← resource ← render / scene ← runtime / io 。`include/softrenderer/` 禁止 include `platform/` 或 `<windows.h>`（唯一例外 `rasterizer_fast.h` 的 SSE2 路径）。门禁：`check_boundaries.cmake`、`public_headers_check`、`namespace_sentinel`。
+1. **依赖只向下**：math ← core ← resource ← render / scene ← runtime / io 。`include/` 禁止 include `platform/` 或 `<windows.h>`（唯一例外 `rasterizer_fast.h` 的 SSE2 路径）。门禁：`check_boundaries.cmake`、`public_headers_check`、`namespace_sentinel`。
 2. **命名空间**：全部公共符号在 `sr`，2D 图元在 `sr::draw2d`；不保留全局别名。
-3. **公共入口**：统一 `#include <softrenderer/模块/文件.h>`；`include/softrenderer/io/` 的实现与 `detail/` 私有头不安装，第三方头不外露。
+3. **公共入口**：统一 `#include <模块/文件.h>`；`include/io/` 的实现与 `detail/` 私有头不安装，第三方头不外露。
 4. **裸机子集**：core / math / render / resource / scene 的公共头零 `throw`、零 RTTI、零线程与文件依赖（GCC/Clang 门禁 `sr_freestanding_headers_check`）。
 5. **2D 写入出口**：新增图元与图像合成必须经 `plotBlend`，不得直接 `setPixel`（会绕过 scissor 与混合）。
 6. **坐标约定**：右手系 y 向上，`Framebuffer` 原点在左下；`Mat4` 行主序、列向量 `p' = M * p`。

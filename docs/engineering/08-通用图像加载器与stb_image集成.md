@@ -4,15 +4,15 @@
 
 ## 一、集成方式
 
-源码在 `third/stb/stb_image.h` 与 `third/stb/stb_image_write.h`；它们的**实现不在同目录**，而在 `include/softrenderer/io/stb_impl.cpp`（见下方警告）。
+源码在 `third/stb/stb_image.h` 与 `third/stb/stb_image_write.h`；它们的**实现不在同目录**，而在 `include/io/stb_impl.cpp`（见下方警告）。
 
 CMake 中编入统一的实现库：
 
 ```cmake
 add_library(third_party_impl STATIC
-    include/softrenderer/io/stb_impl.cpp      # ← stb_image + stb_image_write 的实现在这里
-    include/softrenderer/io/tinyobj_impl.cpp
-    include/softrenderer/io/tinygltf_impl.cpp
+    include/io/stb_impl.cpp      # ← stb_image + stb_image_write 的实现在这里
+    include/io/tinyobj_impl.cpp
+    include/io/tinygltf_impl.cpp
 )
 target_include_directories(third_party_impl PUBLIC
     $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/third/stb>
@@ -27,16 +27,16 @@ target_include_directories(third_party_impl PUBLIC
 >
 > | 实现单元 | `#define` | 提供的符号 |
 > |---|---|---|
-> | `include/softrenderer/io/stb_impl.cpp` | `STB_IMAGE_IMPLEMENTATION`、`STB_IMAGE_WRITE_IMPLEMENTATION` | **stb_image + stb_image_write**（不含 tinygltf） |
-> | `include/softrenderer/io/tinygltf_impl.cpp` | `TINYGLTF_IMPLEMENTATION` | **tinygltf** |
-> | `include/softrenderer/io/tinyobj_impl.cpp` | `TINYOBJLOADER_IMPLEMENTATION` | **tinyobjloader** |
+> | `include/io/stb_impl.cpp` | `STB_IMAGE_IMPLEMENTATION`、`STB_IMAGE_WRITE_IMPLEMENTATION` | **stb_image + stb_image_write**（不含 tinygltf） |
+> | `include/io/tinygltf_impl.cpp` | `TINYGLTF_IMPLEMENTATION` | **tinygltf** |
+> | `include/io/tinyobj_impl.cpp` | `TINYOBJLOADER_IMPLEMENTATION` | **tinyobjloader** |
 >
 > 教训：判定第三方实现归属时必须读 `.cpp` 源文件，不能依赖文件名、目录名或既有注释推断。详见 `third/README.md`。
 
 ## 二、加载接口
 
 ```cpp
-#include <softrenderer/io/image_loader.h>
+#include <io/image_loader.h>
 
 tga::Image img;
 std::string error;
@@ -64,7 +64,7 @@ if (imageloader::loadImage("texture.png", img, &error)) {
 ## 三、写出接口
 
 ```cpp
-#include <softrenderer/io/image_write.h>
+#include <io/image_write.h>
 imagewriter::writeImage("output.png", framebuffer);     // 自动按扩展名选格式
 imagewriter::writeImage("output.jpg", framebuffer, 95); // JPG 质量 95
 ```
@@ -84,6 +84,6 @@ imagewriter::writeImage("output.jpg", framebuffer, 95); // JPG 质量 95
 |---|---|
 | `third/stb/stb_image.h` | stb_image 头文件 |
 | `third/stb/stb_image_write.h` | stb_image_write 头文件 |
-| `include/softrenderer/io/stb_impl.cpp` | 两者实现（`STB_IMAGE_IMPLEMENTATION` / `STB_IMAGE_WRITE_IMPLEMENTATION` 在此处） |
-| `include/softrenderer/io/image_loader.h` | 统一加载接口（薄包装） |
-| `include/softrenderer/io/image_write.h` | 统一写出接口 |
+| `include/io/stb_impl.cpp` | 两者实现（`STB_IMAGE_IMPLEMENTATION` / `STB_IMAGE_WRITE_IMPLEMENTATION` 在此处） |
+| `include/io/image_loader.h` | 统一加载接口（薄包装） |
+| `include/io/image_write.h` | 统一写出接口 |

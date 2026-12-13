@@ -6,10 +6,10 @@
 
 ```bash
 # 格式化单个文件
-clang-format -i include/softrenderer/runtime/profiler.h
+clang-format -i include/runtime/profiler.h
 
 # 格式化所有源文件
-find include/softrenderer -name "*.h" -o -name "*.cpp" | xargs clang-format -i
+find include -name "*.h" -o -name "*.cpp" | xargs clang-format -i
 
 # VS Code 中：保存时自动格式化（settings.json）
 "editor.formatOnSave": true,
@@ -41,7 +41,7 @@ find include/softrenderer -name "*.h" -o -name "*.cpp" | xargs clang-format -i
 ## 四、文件组织
 
 ```
-include/softrenderer/
+include/
 ├── math/       数学（向量、矩阵、四元数、变换与投影）
 ├── core/       基础设施（颜色、像素格式、帧缓冲、深度/HDR/MSAA、分配器）
 ├── resource/   顶点、网格、纹理、Cubemap 与程序化生成

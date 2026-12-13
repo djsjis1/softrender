@@ -8,12 +8,12 @@
 #include <cstdio>
 #include <cstdlib>
 
-#include <softrenderer/core/framebuffer.h>
-#include <softrenderer/core/image.h>
-#include <softrenderer/math/mat3.h>
-#include <softrenderer/render/draw2d/renderer2d.h>
-#include <softrenderer/resource/texture.h>
-#include <softrenderer/version.h>
+#include <core/framebuffer.h>
+#include <core/image.h>
+#include <math/mat3.h>
+#include <render/draw2d/renderer2d.h>
+#include <resource/texture.h>
+#include <version.h>
 
 namespace
 {

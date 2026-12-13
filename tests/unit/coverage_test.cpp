@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
-#include "softrenderer/render/pipeline/msaa_renderer.h"
-#include "softrenderer/render/raster/rasterizer_fast.h"
-#include "softrenderer/render/pipeline/renderer.h"
+#include "render/pipeline/msaa_renderer.h"
+#include "render/raster/rasterizer_fast.h"
+#include "render/pipeline/renderer.h"
 
 using namespace sr;
 

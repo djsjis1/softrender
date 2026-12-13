@@ -12,7 +12,7 @@ cmake_minimum_required(VERSION 3.20)
 #   runtime  → 允许 core/；禁止 io/、render/、scene/、platform/
 #   io       → 允许 scene/、resource/、core/、math/；第三方头只允许出现在 io/detail/ 与 io/*.cpp 里
 #
-# 目录布局见 ADR-008：io 的实现与私有头与公共声明同处 include/softrenderer/io/，
+# 目录布局见 ADR-008：io 的实现与私有头与公共声明同处 include/io/，
 # 私有头收在 detail/ 下，不安装、不参与逐头编译，也不允许被公共头引入。
 # ============================================================
 
@@ -28,11 +28,11 @@ set(FORBIDDEN_SCENE "io/;runtime/;platform/;stb_;tiny_gltf;tiny_obj;nlohmann;jso
 set(FORBIDDEN_RUNTIME "io/;render/;scene/;platform/;stb_;tiny_gltf;tiny_obj;nlohmann;json.hpp")
 set(FORBIDDEN_IO "detail/;platform/;stb_;tiny_gltf;tiny_obj;nlohmann;json.hpp")
 
-file(GLOB_RECURSE HEADERS "${SR_INCLUDE_DIR}/softrenderer/*.h")
+file(GLOB_RECURSE HEADERS "${SR_INCLUDE_DIR}/*.h")
 set(FAILURES "")
 
 foreach(header IN LISTS HEADERS)
-    file(RELATIVE_PATH rel "${SR_INCLUDE_DIR}/softrenderer" "${header}")
+    file(RELATIVE_PATH rel "${SR_INCLUDE_DIR}" "${header}")
     string(REPLACE "\\" "/" rel "${rel}")
 
     set(module "")
@@ -70,7 +70,7 @@ foreach(header IN LISTS HEADERS)
 endforeach()
 
 # 模块内部不允许相对 include 越界到私有实现目录（detail/ 是 io 的私有实现目录）
-file(GLOB_RECURSE PUBLIC_HEADERS "${SR_INCLUDE_DIR}/softrenderer/*.h")
+file(GLOB_RECURSE PUBLIC_HEADERS "${SR_INCLUDE_DIR}/*.h")
 foreach(header IN LISTS PUBLIC_HEADERS)
     # 只报路径型命中：不能写裸 src/，否则 clip.h 的 include 行尾注释「交换 src/dst 缓冲」会被误判。
     file(STRINGS "${header}" bad_lines REGEX "src/softrenderer/io/|src/io/|src/test/|benchmarks/|tests/|detail/")
@@ -92,16 +92,17 @@ endif()
 # 逐个公共头独立编译能捕捉到"头文件自己把依赖链走通"，但报错信息
 # 往往指向深处。这里直接在 lib 层面把环找出来（如 a.h -> b.h -> a.h）。
 # ============================================================
-file(GLOB_RECURSE CYCLE_HEADERS "${SR_INCLUDE_DIR}/softrenderer/*.h")
+file(GLOB_RECURSE CYCLE_HEADERS "${SR_INCLUDE_DIR}/*.h")
 foreach(header IN LISTS CYCLE_HEADERS)
-    file(RELATIVE_PATH rel "${SR_INCLUDE_DIR}/softrenderer" "${header}")
+    file(RELATIVE_PATH rel "${SR_INCLUDE_DIR}" "${header}")
     string(REPLACE "\\" "/" rel "${rel}")
-    set(node "softrenderer/${rel}")
+    set(node "${rel}")
     set(deps "")
-    file(STRINGS "${header}" inc_lines REGEX "^[ \t]*#[ \t]*include[ \t]*[<\"]softrenderer/")
+    file(STRINGS "${header}" inc_lines REGEX "^[ \t]*#[ \t]*include[ \t]*[<\"]")
     foreach(line IN LISTS inc_lines)
-        if(line MATCHES "softrenderer/[^\">]+")
-            list(APPEND deps "${CMAKE_MATCH_0}")
+        # 取 <模块/文件.h> 里的相对路径；相对 include（如 "detail/x.h"）不是节点，忽略
+        if(line MATCHES "[<\"](([A-Za-z_0-9]+/)+[A-Za-z_0-9]+[.]h)[\">]")
+            list(APPEND deps "${CMAKE_MATCH_1}")
         endif()
     endforeach()
     set("DEPS_${node}" "${deps}")
@@ -122,9 +123,9 @@ function(sr_check_include_cycle node path)
 endfunction()
 
 foreach(header IN LISTS CYCLE_HEADERS)
-    file(RELATIVE_PATH rel "${SR_INCLUDE_DIR}/softrenderer" "${header}")
+    file(RELATIVE_PATH rel "${SR_INCLUDE_DIR}" "${header}")
     string(REPLACE "\\" "/" rel "${rel}")
-    sr_check_include_cycle("softrenderer/${rel}" "")
+    sr_check_include_cycle("${rel}" "")
 endforeach()
 
 list(LENGTH HEADERS header_count)

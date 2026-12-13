@@ -7,8 +7,8 @@
 
 #include <string>
 
-#include "softrenderer/core/color.h"
-#include "softrenderer/core/framebuffer.h"
+#include "core/color.h"
+#include "core/framebuffer.h"
 #include "support/pixel_regression.h"
 
 using namespace sr;

@@ -63,4 +63,4 @@ SSE2/标量对照覆盖宽度 1–17 的所有尾部情况与非对称深度，�
 
 ## 对应代码
 
-`include/softrenderer/render/raster/coverage.h`、`render/pipeline/renderer.h`、`render/raster/rasterizer_fast.h`。
+`include/render/raster/coverage.h`、`render/pipeline/renderer.h`、`render/raster/rasterizer_fast.h`。

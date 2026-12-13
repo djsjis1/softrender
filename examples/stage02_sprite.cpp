@@ -15,10 +15,10 @@
 #include <string>
 #include <vector>
 
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/io/image_write.h"
-#include "softrenderer/render/draw2d/blit2d.h"
-#include "softrenderer/render/draw2d/shape2d.h"
+#include "core/framebuffer.h"
+#include "io/image_write.h"
+#include "render/draw2d/blit2d.h"
+#include "render/draw2d/shape2d.h"
 
 using namespace sr;
 

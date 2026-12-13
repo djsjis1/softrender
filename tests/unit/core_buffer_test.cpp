@@ -9,14 +9,14 @@
 #include <limits>
 #include <vector>
 
-#include "softrenderer/core/arena.h"
-#include "softrenderer/core/blend.h"
-#include "softrenderer/core/color.h"
-#include "softrenderer/core/depthbuffer.h"
-#include "softrenderer/core/float_framebuffer.h"
-#include "softrenderer/core/framebuffer.h"
-#include "softrenderer/core/gbuffer.h"
-#include "softrenderer/render/shader/deferred_lighting.h"
+#include "core/arena.h"
+#include "core/blend.h"
+#include "core/color.h"
+#include "core/depthbuffer.h"
+#include "core/float_framebuffer.h"
+#include "core/framebuffer.h"
+#include "core/gbuffer.h"
+#include "render/shader/deferred_lighting.h"
 
 using namespace sr;
 
