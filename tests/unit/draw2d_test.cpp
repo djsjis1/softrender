@@ -551,3 +551,140 @@ TEST(Draw2D, DashedLineTreatsNegativeGapAsZero)
     EXPECT_EQ(lit, 16);
 }
 
+// ------------------------------------------------------------
+// 椭圆 / 圆角矩形 / 描边图元的正常绘制路径。
+// 这些入口此前只有 NaN 拒绝路径被测，正常分支没有任何断言，
+// 既缺回归保护，也让新增的守卫代码拉低了行覆盖率。
+// ------------------------------------------------------------
+namespace
+{
+int countLitPixels(const Framebuffer& fb)
+{
+    int lit = 0;
+    for (int y = 0; y < fb.height(); ++y)
+        for (int x = 0; x < fb.width(); ++x)
+            if (fb.getPixel(x, y).r > 0)
+                ++lit;
+    return lit;
+}
+} // namespace
+
+TEST(Shape2D, FillEllipseCoversCenterNotCorners)
+{
+    Framebuffer fb(32, 32, sr::colors::black);
+    sr::draw2d::fillEllipse(fb, 16.0f, 16.0f, 10.0f, 5.0f, sr::colors::white);
+
+    EXPECT_EQ(fb.getPixel(16, 16).r, 255) << "椭圆中心必须填充";
+    EXPECT_EQ(fb.getPixel(3, 16).r, 0) << "水平半径外不得填充";
+    EXPECT_EQ(fb.getPixel(16, 27).r, 0) << "垂直半径外不得填充";
+    EXPECT_GT(countLitPixels(fb), 50);
+}
+
+TEST(Shape2D, DrawEllipseOutlinesWithoutFillingCenter)
+{
+    Framebuffer fb(32, 32, sr::colors::black);
+    sr::draw2d::drawEllipse(fb, 16.0f, 16.0f, 10.0f, 5.0f, sr::colors::white, 1);
+
+    EXPECT_EQ(fb.getPixel(16, 16).r, 0) << "描边不得填充中心";
+    EXPECT_GT(countLitPixels(fb), 0) << "描边必须画出像素";
+}
+
+TEST(Shape2D, FillRoundedRectRoundsCorners)
+{
+    Framebuffer fb(32, 32, sr::colors::black);
+    sr::draw2d::fillRoundedRect(fb, 4.0f, 4.0f, 24.0f, 24.0f, 10.0f, sr::colors::white);
+
+    EXPECT_EQ(fb.getPixel(16, 16).r, 255) << "中心必须填充";
+    EXPECT_EQ(fb.getPixel(16, 4).r, 255) << "直边段必须填充";
+    EXPECT_EQ(fb.getPixel(4, 4).r, 0) << "圆角必须切掉尖角";
+}
+
+TEST(Shape2D, DrawRoundedRectOutlinesAndRejectsZeroThickness)
+{
+    Framebuffer outline(32, 32, sr::colors::black);
+    sr::draw2d::drawRoundedRect(outline, 4.0f, 4.0f, 24.0f, 24.0f, 10.0f, sr::colors::white, 1);
+
+    EXPECT_EQ(outline.getPixel(16, 4).r, 255) << "直边段必须描边";
+    EXPECT_EQ(outline.getPixel(16, 16).r, 0) << "描边不得填充中心";
+
+    Framebuffer zero(32, 32, sr::colors::black);
+    sr::draw2d::drawRoundedRect(zero, 4.0f, 4.0f, 24.0f, 24.0f, 10.0f, sr::colors::white, 0);
+    EXPECT_EQ(countLitPixels(zero), 0) << "thickness=0 不得画出任何像素";
+}
+
+TEST(Shape2D, DrawCircleAndDrawPoint)
+{
+    Framebuffer ring(32, 32, sr::colors::black);
+    sr::draw2d::drawCircle(ring, 16, 16, 8, sr::colors::white, 1);
+
+    EXPECT_EQ(ring.getPixel(24, 16).r, 255) << "圆周右端点必须画出";
+    EXPECT_EQ(ring.getPixel(16, 16).r, 0) << "画圆不得填充内部";
+
+    Framebuffer dot(16, 16, sr::colors::black);
+    sr::draw2d::drawPoint(dot, 8, 8, sr::colors::white, 3);
+    EXPECT_EQ(countLitPixels(dot), 9) << "size=3 的点应覆盖 3×3";
+}
+
+TEST(Renderer2D, FillPrimitivesPaint)
+{
+    Framebuffer fb(32, 32, sr::colors::black);
+    Renderer2D r;
+    r.begin(fb);
+    r.setBlend(BlendMode::Opaque);
+    r.setColor(sr::colors::white);
+
+    r.fillTriangle(4.0f, 4.0f, 12.0f, 4.0f, 4.0f, 12.0f);
+    r.fillCircle(24.0f, 24.0f, 5.0f);
+    r.fillEllipse(10.0f, 24.0f, 6.0f, 3.0f);
+    r.end();
+
+    EXPECT_EQ(fb.getPixel(5, 5).r, 255) << "三角形内部必须填充";
+    EXPECT_EQ(fb.getPixel(11, 11).r, 0) << "三角形外部不得填充";
+    EXPECT_EQ(fb.getPixel(24, 24).r, 255) << "圆内部必须填充";
+    EXPECT_EQ(fb.getPixel(10, 24).r, 255) << "椭圆内部必须填充";
+}
+
+TEST(Renderer2D, PolygonOutlineDrawsEdgesOnly)
+{
+    Framebuffer fb(32, 32, sr::colors::black);
+    Renderer2D r;
+    r.begin(fb);
+    r.setBlend(BlendMode::Opaque);
+    r.setColor(sr::colors::white);
+    r.polygon({{8.0f, 8.0f}, {24.0f, 8.0f}, {24.0f, 24.0f}, {8.0f, 24.0f}}, true, 2.0f);
+    r.end();
+
+    EXPECT_EQ(fb.getPixel(16, 8).r, 255) << "上边必须描边";
+    EXPECT_EQ(fb.getPixel(16, 16).r, 0) << "内部不得填充";
+}
+
+TEST(Renderer2D, TextureAndImagePlacement)
+{
+    sr::Image img;
+    img.width = 4;
+    img.height = 4;
+    img.pixels.assign(16, sr::colors::white);
+    const Texture tex(img);
+
+    Framebuffer withTexture(32, 32, sr::colors::black);
+    Renderer2D r1;
+    r1.begin(withTexture);
+    r1.setBlend(BlendMode::Opaque);
+    r1.setColor(sr::colors::white);
+    r1.texture(tex, 4.0f, 4.0f, 16.0f, 16.0f);
+    r1.end();
+
+    EXPECT_EQ(withTexture.getPixel(12, 12).r, 255) << "纹理应铺满目标矩形";
+    EXPECT_EQ(withTexture.getPixel(31, 31).r, 0) << "目标矩形外不得写入";
+
+    Framebuffer withImage(32, 32, sr::colors::black);
+    Renderer2D r2;
+    r2.begin(withImage);
+    r2.setBlend(BlendMode::Opaque);
+    r2.setColor(sr::colors::white);
+    r2.image(img, 8.0f, 8.0f);
+    r2.end();
+
+    EXPECT_EQ(countLitPixels(withImage), 16) << "1:1 image 应恰好写入 4×4 像素";
+}
+
