@@ -1,4 +1,4 @@
-# 12 · PBR 光照：Cook-Torrance BRDF
+# 24 · PBR 光照：Cook-Torrance BRDF
 
 > Blinn-Phong 是经验模型——"看起来对"但不守恒能量。PBR（Physically Based Rendering）基于微表面理论，用金属度/粗糙度两个直觉参数统一描述所有材质。本篇讲清 Cook-Torrance BRDF 的三个因子。
 

@@ -144,7 +144,7 @@ MSVC ASAN 会给 STL 容器加注解（`annotate_string` / `annotate_vector`）�
 **解决**：本项目已用全局 `add_compile_options` 处理，并把这个块放在
 **所有 `add_subdirectory` 之前**（`add_compile_options` 改的是目录属性，
 只对其后创建的目标与添加的子目录生效；`third/log` 在第 19 行就引入了）。
-这是 `engineering_rules.md`「禁止全局指令」的一个**有意例外**，
+这是 `C++构建与依赖规范.md`「CMake」禁止全局指令的一个**有意例外**，
 理由已写在 `CMakeLists.txt` 对应位置的注释里。
 
 ### 现象：Windows 上开不了 UBSAN

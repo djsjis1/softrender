@@ -1,4 +1,4 @@
-# 25 · 日志系统：spdlog 集成
+# 13 · 日志系统：spdlog 集成
 
 > 企业级库必须有可控、高性能的日志。本项目通过条件编译支持两种模式：内置极简（零依赖）和 spdlog（完整功能）。
 
@@ -9,7 +9,7 @@
 | 内置 | 默认（未定义 `SR_USE_SPDLOG`） | `fprintf(stderr)` | 零依赖，分级，线程安全 |
 | spdlog | 定义 `SR_USE_SPDLOG` + 链接 `mylog` | spdlog 1.17 | 异步、文件滚动、彩色、fmt 格式化 |
 
-渲染器本体（`src/`）的 `core/log.h` 通过 `#ifdef SR_USE_SPDLOG` 切换。
+渲染器本体的 `runtime/log.h` 通过 `#ifdef SR_USE_SPDLOG` 切换。
 
 ## 二、使用方式
 
@@ -38,7 +38,7 @@ int main() {
 > `"100% done"`）会被 `vfprintf` 当转换符解析 → UB。
 >
 > 完整设计与降级语义对照表见 `docs/architecture.md` §6.2。
-> 约束已录入 `engineering_rules.md` 红线：**禁止把内置模式改回 C 可变参**。
+> 约束：**禁止把内置模式改回 C 可变参**；降级语义以 `docs/architecture.md` §6.2 对照表为准。
 
 ## 三、CMake 集成
 

@@ -1,4 +1,4 @@
-# 33 · IBL 环境光照与 Cubemap
+# 30 · IBL 环境光照与 Cubemap
 
 > 真实世界的光不只来自几个点光源——天空、墙壁、地面都在反射光。PBR 的金属 `metallic=1` 时漫反射为 0，没有环境光就全黑。IBL（Image-Based Lighting）用一张 cubemap 近似"来自所有方向的光"，让金属球反射天空、非金属表面带上环境色。
 
@@ -6,7 +6,7 @@
 
 PBR 的光照分两部分：
 
-1. **直接光**：太阳/点光源 → Cook-Torrance BRDF（见 [25 · PBR 光照](25-PBR光照-Cook-Torrance-BRDF.md)）
+1. **直接光**：太阳/点光源 → Cook-Torrance BRDF（见 [24 · PBR 光照](24-PBR光照-Cook-Torrance-BRDF.md)）
 2. **间接光（IBL）**：环境 cubemap → 镜面反射 + 漫反射辐照度
 
 金属没有漫反射项，只有镜面反射；没有环境可反射时物理上确实全黑，但视觉上不可接受。IBL 提供"虚拟环境光"解决这个问题。

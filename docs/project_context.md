@@ -4,7 +4,7 @@
 > 架构见 [architecture.md](architecture.md)，当前任务见 [tasks.md](tasks.md)。
 
 SoftRenderer 是 C++23 教学型 CPU 渲染器，同时作为可被外部工程复用的渲染库发布（2.0.0）。
-公共头唯一入口是 `include/softrenderer/`，全部符号位于 `sr`；文件加载实现集中在 `src/io/` 的
+公共头唯一入口是 `include/softrenderer/`，全部符号位于 `sr`；文件加载实现集中在 `include/softrenderer/io/` 的
 `softrenderer_io` 静态库，第三方实现宏只在 `stb_impl.cpp` / `tinygltf_impl.cpp` / `tinyobj_impl.cpp`
 三处定义一次。CMake 按组件导出：`core` / `render` / `scene` / `io` / `runtime` / 可选 `entt`
 加聚合目标 `softrenderer`。
@@ -14,7 +14,7 @@ SoftRenderer 是 C++23 教学型 CPU 渲染器，同时作为可被外部工程�
 | 项目 | 结果 |
 | --- | --- |
 | Windows 工具链 | VS Build Tools 2022，MSVC 19.44，CMake 3.31.6 |
-| 独立工程 Release | 20 个离屏示例（含 `demo_forward` 统一管线演示）+ 3 个窗口示例 + 1 个练习 + 3 个测试程序 = 27 个默认可执行目标；另有两个可选基准/压测目标（`SR_BUILD_BENCHMARKS=ON`） |
+| 独立工程 Release | 20 个离屏示例（含 `demo_forward` 统一管线演示）+ 3 个窗口示例 + 1 个已入库练习（`practice/` 下另有 4 个未入库的进行中练习，未计入本快照）+ 3 个测试程序 = 27 个默认可执行目标；另有两个可选基准/压测目标（`SR_BUILD_BENCHMARKS=ON`） |
 | 单元测试 | 358 用例 / 77 套件，Release 全通过；Debug（ASAN）354 通过 + 4 跳过（bloom 分段/FloatFramebuffer 默认构造已回归）；另有 `baremetal_smoke`（operator new 熔断下整帧零堆证明，含 ForwardPipeline 稳态阶段，Release+ASAN 双过） |
 | 集成测试 | 3 场景像素回归通过（PNG 基准图，比较含 alpha）；下游消费工程 2 项通过 |
 | 压测探针 | `renderer_stress` 114 个场景（敌意输入/并发/性能/像素格式，含分条并行 MT 孪生与半分辨率 Bloom）全通过；Release 全量约 10 s、`--quick` 90 个约 2 s；Debug+ASAN `--quick` 干净（1080p 重场景未纳入 ASAN） |
@@ -23,7 +23,7 @@ SoftRenderer 是 C++23 教学型 CPU 渲染器，同时作为可被外部工程�
 | Debug ASAN | 单元测试与压测探针在 Debug+ASAN 下无断言、无 ASAN 报告（Debug 下四个越界/契约用例按约定 GTEST_SKIP） |
 | Linux/macOS | 远端 CI（8d3952c）**7/7 作业全绿**：Windows/Ubuntu/macOS 构建测试 + coverage + sanitizers + thread-sanitizer + **baremetal**（`SR_NO_EXCEPTIONS` 构建+安装+树校验；`sr_freestanding_headers_check` 随 Linux 构建编译；`baremetal_smoke` 在 Linux ASAN 下亦通过）。三轮修复过程见 changelog |
 | 静态分析 | clang-tidy 19.1.5（VS BuildTools 自带，路径 `VC/Tools/Llvm/x64/bin`）已扫公共头：早期全量扫描（65 个）得 139 条诊断 → 1 项真实缺陷已修、16 项核实为范围受控的误报、122 条 narrow-conversions 为刻意的 float→int；本轮新增/改动的 4 个头（`pixel_format.h`、`framebuffer_convert.h`、`framebuffer.h`、`renderer.h`）在门禁 `-*,clang-analyzer-*,bugprone-*` 下零诊断，全量 67 个头尚未整体重扫 |
-| 覆盖率 | CI（ubuntu + gcov/lcov）实测：行 86.2%（3588/4164）、函数 95.7%（465/486），超过 `testing_rules.md` 的 80% 行覆盖要求。该数值取自 commit 833fb32 的 coverage job；本轮改动后的 coverage job 同样通过（不含阈值门禁，绿只代表采集成功），新数值在 CI 工件 `coverage-report` 内，工件下载需鉴权，本机无法读取——引用时须以该工件为准，本机仍无法采集 |
+| 覆盖率 | CI（ubuntu + gcov/lcov）实测：行 86.2%（3588/4164）、函数 95.7%（465/486），超过 `测试规范.md` 的 80% 行覆盖要求。该数值取自 commit 833fb32 的 coverage job；本轮改动后的 coverage job 同样通过（不含阈值门禁，绿只代表采集成功），新数值在 CI 工件 `coverage-report` 内，工件下载需鉴权，本机无法读取——引用时须以该工件为准，本机仍无法采集 |
 | 窗口示例 | 三个窗口示例均已桌面自动化实跑：`stage10_shadow_live`（WASD 引起 61.7% 像素变化、B 键切换阴影）、`stage03_sprite_anim`（空格跳跃，铠甲上移 112px 接近 90px 峰值后落地）、`stage08_shader_live`（1/2/3 切换 Flat/Gouraud/Phong，画面差异 34–37% 对基线 3.4%）；三者均能用 Esc 正常退出 |
 
 ## 2026-10-24 缺陷修复与压测扩展
@@ -41,20 +41,20 @@ SoftRenderer 是 C++23 教学型 CPU 渲染器，同时作为可被外部工程�
 
 ## 2026-10-23 分层解耦（TASK-014~018）
 
-- TASK-014~018（阶段 1–5）：公共头迁入 `include/softrenderer/`，`src/` 只剩 `src/io/` 私有实现；
+- TASK-014~018（阶段 1–5）：公共头迁入 `include/softrenderer/`，`src/` 只留 `io/` 私有实现（2026-12 已进一步合并进 `include/softrenderer/io/`，见 ADR-008）；
   Image 与纹理/文件读写解耦、后处理效果外移、Shader/Varyings/SurfaceShader 拆分、相机 2D/3D 分头、
   生成器独立头、Renderer 去宿主计时；场景改为自有 `SceneAsset`，动画在加载期解码；I/O 结果返回状态与错误文本。
 - TASK-007：60 个全局类型全部迁入 `sr`（含 `Color`、`raster_fast` → `sr::raster`），不保留别名桥与旧头转发。
 - TASK-006：`test_core.cpp`（1468 行）拆成按模块分组的 10 个文件；命名空间哨兵独立编译。
 - 组件化 CMake：`SR_BUILD_IO` / `SR_BUILD_RUNTIME` / `SR_ENABLE_ENTT`；`find_package(... COMPONENTS core)`
   不查找 Threads；版本 2.0.0。
-- 第三方实现单元统一到 `src/io/{stb,tinygltf,tinyobj}_impl.cpp`，文件名即实现的库。
+- 第三方实现单元统一到 `include/softrenderer/io/{stb,tinygltf,tinyobj}_impl.cpp`，文件名即实现的库。
 
 ## 下一步
 
 更新于 2026-10-27（分条并行实测落地后）：
 
-- ~~后处理分条并行~~ **已落地并实测**：1080p 整帧 197 → 60 ms（3.3×），数字在 48 号文 §四；
+- ~~后处理分条并行~~ **已落地并实测**：1080p 整帧 197 → 60 ms（3.3×），数字见 [15 性能优化指南](engineering/15-性能优化指南.md)；
   `demo_forward` 与 `stage13` 均已展示调度器注入模式。
 - **CI 验证裸机门禁**：`baremetal` 作业已入 ci.yml，待下次 push 首跑；
   主矩阵 Linux 构建同样编译 `sr_freestanding_headers_check`。
@@ -74,4 +74,4 @@ ctest --test-dir build -C Release -L "fast|regression" --output-on-failure
 ctest --test-dir build -C Release --parallel 4 -LE fast --output-on-failure
 ```
 
-工程移动目录后使用新构建目录。构建和安装的完整操作见[使用指南](engineering/04-构建与使用指南.md)。
+工程移动目录后使用新构建目录。构建和安装的完整操作见[使用指南](engineering/03-构建集成与安装导出.md)。

@@ -1,4 +1,4 @@
-# 51 · 代码规范与 clang-format
+# 05 · 代码规范与 clang-format
 
 > 企业级库必须有统一的代码风格。本项目提供 `.clang-format` 配置，基于 Google 风格调整。
 
@@ -9,7 +9,7 @@
 clang-format -i include/softrenderer/runtime/profiler.h
 
 # 格式化所有源文件
-find src/ -name "*.h" -o -name "*.cpp" | xargs clang-format -i
+find include/softrenderer -name "*.h" -o -name "*.cpp" | xargs clang-format -i
 
 # VS Code 中：保存时自动格式化（settings.json）
 "editor.formatOnSave": true,
@@ -41,13 +41,14 @@ find src/ -name "*.h" -o -name "*.cpp" | xargs clang-format -i
 ## 四、文件组织
 
 ```
-src/
-├── core/       基础设施（帧缓冲、深度、颜色、日志、profiler）
-├── math/       数学（向量、矩阵、四元数、变换）
-├── raster/     光栅化（画线、三角形、裁剪、Renderer）
-├── scene/      场景（网格、纹理、相机、加载器、ECS 组件）
-├── shader/     着色器（基类、Blinn-Phong、PBR、阴影）
-└── test/       测试工具
+include/softrenderer/
+├── math/       数学（向量、矩阵、四元数、变换与投影）
+├── core/       基础设施（颜色、像素格式、帧缓冲、深度/HDR/MSAA、分配器）
+├── resource/   顶点、网格、纹理、Cubemap 与程序化生成
+├── render/     raster / pipeline / shader / postprocess / draw2d
+├── scene/      相机、节点、材质、动画与蒙皮、粒子、ECS 组件
+├── runtime/    日志、Profiler、线程池、命令缓冲、资源缓存
+└── io/         图像/TGA/OBJ/glTF 声明与实现（私有头在详情目录 detail/）
 ```
 
 每个头文件必须 `#pragma once`，include 顺序：标准库 → 项目头文件。

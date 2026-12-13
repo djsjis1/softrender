@@ -1,4 +1,4 @@
-# 11 · glTF 加载与 PBR 材质
+# 09 · glTF 加载与 PBR 材质
 
 > glTF 是 Khronos 定义的 3D 场景传输格式（"3D 的 JPEG"）。本篇覆盖从文件解析到 Mesh/材质/纹理/动画转换的完整管线、支持范围与错误契约，以及 PBR 材质字段如何映射到内部结构。
 
@@ -61,7 +61,7 @@ for (const auto& mesh : result.meshes) {
 | 索引 | SCALAR UBYTE/USHORT/UINT；校验数量和每个顶点索引 |
 | 通用视图 | SCALAR、VEC2/3/4、FLOAT MAT4；后者按 glTF 列主序分量读取 |
 | 纹理 | tinygltf 已解码的 8-bit、1–4 通道像素；见第六节 |
-| 动画 | TRS 的 Linear、Step、CubicSpline；见[骨骼动画与蒙皮](../guide/34-骨骼动画与蒙皮.md) |
+| 动画 | TRS 的 Linear、Step、CubicSpline；见[骨骼动画与蒙皮](../guide/31-骨骼动画与蒙皮.md) |
 | sparse、无 bufferView、MAT2/MAT3 | 显式返回不支持，不默认解释为连续 float |
 
 不声称完整 glTF 一致性：形变目标、压缩扩展、场景层级求值、完整 skin 导入和 glTF sampler 状态仍未整合。
@@ -125,11 +125,11 @@ for (size_t i = 0; i < result.meshes.size(); ++i) {
 
 | 文件 | 职责 |
 | --- | --- |
-| `src/io/gltf_accessor.h` | 非拥有、受校验的分量读取 |
-| `src/io/gltf_mesh.h` | 类型/数量/索引校验与 Mesh 转换 |
+| `include/softrenderer/io/detail/gltf_accessor.h` | 非拥有、受校验的分量读取 |
+| `include/softrenderer/io/detail/gltf_mesh.h` | 类型/数量/索引校验与 Mesh 转换 |
 | `include/softrenderer/io/gltf_loader.h` | 文件入口、材质/纹理/节点/动画转换 |
 | `include/softrenderer/scene/scene_asset.h` | `GltfMaterial`、`GltfNode`、`GltfAnimation` 等类型 |
-| `src/io/tinygltf_impl.cpp` | tinygltf 实现，链接 `third_party_impl` |
+| `include/softrenderer/io/tinygltf_impl.cpp` | tinygltf 实现，链接 `third_party_impl` |
 | `tests/unit/gltf_test.cpp` | 畸形输入、stride、索引和解码纹理测试 |
 | `examples/demo_pbr_material.cpp` | PBR 材质渲染 demo |
 

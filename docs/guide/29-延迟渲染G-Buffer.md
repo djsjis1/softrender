@@ -1,4 +1,4 @@
-# 32 · 延迟渲染 G-Buffer
+# 29 · 延迟渲染 G-Buffer
 
 > 前向渲染：每个三角形×每个光源都算光照 → O(triangles × lights × pixels)。延迟渲染：先存几何信息，再逐像素算光照 → O(triangles + pixels × lights)。多光源场景下延迟渲染快得多。
 

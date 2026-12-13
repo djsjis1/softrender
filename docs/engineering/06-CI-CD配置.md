@@ -1,4 +1,4 @@
-# 40 · CI/CD 配置
+# 06 · CI/CD 配置
 
 > GitHub Actions 三平台（Windows/Linux/macOS）自动构建 + 测试 + 冒烟运行。
 

@@ -1,6 +1,6 @@
 # 模块职责
 
-> 本文件描述 `include/softrenderer/` 与 `src/` 各模块的职责边界、依赖方向、输入输出与扩展点。
+> 本文件描述 `include/softrenderer/` 各模块的职责边界、依赖方向、输入输出与扩展点（io 的实现与私有头同在 `io/` 下）。
 > 模块间的完整依赖边与架构图见 [`architecture.md`](architecture.md)。
 >
 > 核心约定：**模块边界 = 目录边界**。禁止跨模块直接引用内部实现细节。
@@ -20,7 +20,7 @@
 | `include/softrenderer/scene/` | 相机（2D/3D）、场景节点、材质、蒙皮、动画片段与采样、粒子、ECS 组件、关键帧 | `resource/`、`core/`、`math/` |
 | `include/softrenderer/io/` | 图像/TGA/OBJ/glTF 加载与写出的**声明** | `scene/`、`resource/`、`core/` |
 | `include/softrenderer/runtime/` | 日志、Profiler、线程池、命令缓冲、资源缓存 | `core/`、宿主线程能力 |
-| `src/io/` | 加载器实现与第三方实现单元（私有，不安装） | `include/` 公共头 + 第三方（私有） |
+| `include/softrenderer/io/detail/` | io 私有头（参数含第三方类型；不安装、不参与逐头编译） | `io/` 公共头 + 第三方（私有） |
 | `platform/` | Win32 GDI 窗口适配（不属于公共头） | `core/` |
 
 分层约束由 CTest 门禁强制：`tests/architecture/check_boundaries.cmake` 扫描全部公共头的
@@ -176,7 +176,7 @@ ECS 容器本身来自 EnTT（`third/entt`），`components.h` 只定义组件�
 | `gltf_loader.h` | glTF 2.0 / glb（tinygltf） | `sr::io` |
 | `tga.h` / `image_write.h` | TGA 读写与图像写出 | `sr::io` |
 
-> 第三方实现宏只在 `src/io/{stb,tinygltf,tinyobj}_impl.cpp` 三处各定义一次。
+> 第三方实现宏只在 `include/softrenderer/io/{stb,tinygltf,tinyobj}_impl.cpp` 三处各定义一次。
 > 2.0 起公共头不再包含第三方头，下游工程不需要 tinygltf / stb 的头文件路径。
 > 加载失败返回状态与错误文本，不抛异常。
 
@@ -264,7 +264,7 @@ struct Shader {
 | 文件 | 内容 |
 | --- | --- |
 | `shape2d.h` | `ClipRect`；`fillRect` / `drawRect` / `fillRectGradient` / `fillCircle` / `drawCircle` / `fillEllipse` / `drawEllipse` / `fillRoundedRect` / `drawRoundedRect` / `fillPolygon` / `drawPolygon` / `drawThickLine`；底层 `plotBlend` / `drawLine` |
-| `blit2d.h` | `SpritePalette` / `tintPixel`；`drawCharSprite` / `blitImage` / `blitImageRect` / `blitImageScaled` / `blitImageTransformed` / `blitImageRotated` / `blitFramebuffer` / `blitTexture` |
+| `blit2d.h` | `SpritePalette` / `tintPixel`；`drawCharSprite` / `blitImage` / `blitImageRect` / `blitImageScaled` / `blitImageTransformed` / `blitImageRotated` / `blitFramebuffer`（整张，或带 `Recti` 源矩形重载）/ `blitTexture` / `blitTextureTransformed` |
 | `renderer2d.h` | `Renderer2D`：立即模式，封装 `Mat3` 变换栈（`push`/`pop`）、`Camera2D`、scissor、`BlendMode`；内置 5×7 点阵字体 `glyph5x7` |
 
 **`plotBlend` 是 2D 子系统唯一的像素写入出口**，统一处理：边界裁剪 → `BlendMode`
@@ -304,7 +304,7 @@ struct Shader {
 
 ## platform/ — 平台后端
 
-**不属于渲染器本体**（不在 `src/` 下），是「如何把 `Framebuffer` 显示出来」的
+**不属于渲染器本体**（不在 `include/softrenderer/` 下），是「如何把 `Framebuffer` 显示出来」的
 使用层实现。
 
 `win32_window.h` 提供 `Win32Window`：构造 / `pumpMessages` / `present` /
@@ -324,7 +324,7 @@ struct Shader {
 逐目录允许的依赖见上方[模块总览](#模块总览200-唯一正式布局)表格。三条红线：
 
 - 只能向底层依赖（`math/` 在最底），**禁止反向**
-- `include/` 与 `src/` 内**禁止** include `platform/` 或 `<windows.h>`；唯一例外是 `rasterizer_fast.h` 的 SSE2，它提供非 x86 的标量降级路径
+- `include/softrenderer/` 内**禁止** include `platform/` 或 `<windows.h>`；唯一例外是 `rasterizer_fast.h` 的 SSE2，它提供非 x86 的标量降级路径
 - 分层门禁由 `tests/architecture/check_boundaries.cmake`（include 白名单）与 `public_headers_check`（逐头独立编译）强制，违反即 CTest 失败
 
 基准设施在 `benchmarks/support/benchmark.h`，不属于公共头，不参与分层门禁。

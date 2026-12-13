@@ -1,4 +1,4 @@
-# 31 · ECS 场景管理（EnTT）
+# 12 · ECS 场景管理（EnTT）
 
 > 本项目使用 **EnTT**（header-only，C++20，游戏行业广泛使用）作为 ECS 框架。自己写的 ECS 已删除——有成熟开源库就直接用。
 
@@ -22,7 +22,7 @@ target_include_directories(entt INTERFACE
 target_compile_features(entt INTERFACE cxx_std_23)
 ```
 
-> ⚠️ `third/entt/` 下存在**两份版本不同的 EnTT**：`src/` 是 3.14.0（构建实际使用），
+> ⚠️ `third/entt/` 下存在**两份版本不同的 EnTT**：`third/entt/src/` 是 3.14.0（构建实际使用），
 > `single_include/` 是陈旧的 3.13.2。升级时必须同步处理，详见 `third/README.md`。
 
 渲染器本体通过 `softrenderer` INTERFACE 库传递 EnTT 依赖。

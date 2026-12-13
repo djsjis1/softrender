@@ -7,15 +7,16 @@
 
 ## 零、2.0.0 现状（先读这一节）
 
-2.0.0 起公共头唯一入口是 `include/softrenderer/`，`src/` 只保留 `src/io/` 私有实现；
-旧路径（`src/raster`、`src/scene`、`src/shader`、`src/core`）已不存在，文中若出现即为历史描述。
+全部源码都在 `include/softrenderer/` 下：公共头按模块分目录，io 的实现（`*.cpp`）与私有头
+（`io/detail/`）同在 `io/` 里但不安装，见 [ADR-008](adr/ADR-008-io-single-tree-layout.md)。顶层已无 `src/`；
+旧路径（`src/raster`、`src/scene`、`src/shader`、`src/core`、`src/io`）已不存在，文中若出现即为历史描述。
 
 | 组件目标 | 包含的公共头 | 允许依赖 |
 | --- | --- | --- |
 | `SoftRenderer::core` | `math/` `core/` `resource/` | 标准库 |
 | `SoftRenderer::render` | `render/{raster,draw2d,pipeline,shader,postprocess}/` | core |
 | `SoftRenderer::scene` | `scene/` | core |
-| `SoftRenderer::io`（STATIC） | `io/` 声明 + `src/io/` 实现 | scene / core；第三方解析器仅私有 |
+| `SoftRenderer::io`（STATIC） | `io/` 的公共声明 + 同目录实现（`detail/` 私有头不安装） | scene / core；第三方解析器仅私有 |
 | `SoftRenderer::runtime` | `runtime/` | core + 宿主线程 |
 | `SoftRenderer::entt`（可选） | EnTT 适配 | 无 |
 | `SoftRenderer::softrenderer` | 已启用组件的聚合 | 以上全部 |
@@ -25,7 +26,7 @@
 - `core/` 只包含 `math/` 与同目录头——没有文件系统、日志、线程或第三方依赖。
 - `render/` 不包含 `scene/`、`io/`、`runtime/`、`platform/`——因此绘制不需要加载器、线程或窗口。
 - `scene/` 不包含 `io/`、`runtime/`、`platform/`——相机、节点、动画采样与文件格式无关。
-- 公共头不出现 `tiny_gltf.h` / `tiny_obj_loader.h` / `stb_*` / `json.hpp`；这些只在 `src/io/` 实现单元可见。
+- 公共头不出现 `tiny_gltf.h` / `tiny_obj_loader.h` / `stb_*` / `json.hpp`；这些只在 `io/` 的实现单元与 `io/detail/` 私有头里可见。
 - 关闭 `SR_BUILD_IO` / `SR_BUILD_RUNTIME` / `SR_ENABLE_ENTT` 时只配置核心库（不查找 Threads、不编译加载器）。
 - **命名空间**：全部公共符号位于 `sr`（功能函数进 `sr::draw2d` / `sr::raster` / `sr::postprocess` /
   `sr::animation` / `sr::io` 等），全局命名空间不再有本库的类型；详见第五节。
@@ -63,11 +64,11 @@ SoftRenderer 是**教学型软件渲染器**，两条设计约束优先级最高
    标量代码，也不做过度的模板元编程或激进的 SIMD 化。
 2. **核心计算与平台后端隔离**：数学、光栅化不依赖窗口或图形 API；
    资源加载依赖 stb/tinygltf/tinyobjloader，ECS 使用 EnTT。完整库以头文件为主，
-   同时链接资源实现静态库；不能将整个 `src/` 称作零第三方依赖。
+   同时链接 io 实现静态库；不能把整库称作零第三方依赖。
 
 这两条约束解释了项目中若干看似「不够优化」的选择，详见「六、已知架构权衡」。
 
-覆盖与属性插值分离：`render/raster/coverage.h` 提供确定性的 top-left 子像素覆盖，供基础填充、Renderer、标量/SSE2 与 MSAA 共用；MSAA 示例算法提取到 `render/pipeline/msaa_renderer.h`。设计见 [ADR-003](adr/ADR-003-raster-coverage.md)，实测见[性能基线](engineering/15-性能基准框架.md)。
+覆盖与属性插值分离：`render/raster/coverage.h` 提供确定性的 top-left 子像素覆盖，供基础填充、Renderer、标量/SSE2 与 MSAA 共用；MSAA 示例算法提取到 `render/pipeline/msaa_renderer.h`。设计见 [ADR-003](adr/ADR-003-raster-coverage.md)，实测见[性能基线](engineering/14-性能测量-基准压测与Profiler.md)。
 
 ## 二、分层结构
 
@@ -79,10 +80,10 @@ graph TD
         PLAT["platform/win32_window.h"]
     end
 
-    subgraph L3["include/softrenderer 公共头 + src/ 待迁移层（平台无关）"]
-        RASTER["render/raster 与 src/raster 光栅化与渲染器"]
-        SHADER["render/shader 与 src/shader 可编程着色管线"]
-        SCENE["scene 与 src/scene 场景资源与加载"]
+    subgraph L3["include/softrenderer（公共头 + io 实现，平台无关）"]
+        RASTER["render/raster 光栅化与渲染器"]
+        SHADER["render/shader 可编程着色管线"]
+        SCENE["scene 场景资源与加载"]
         IO["io/ 图像与模型文件读写"]
         RUNTIME["runtime/ 日志、线程与缓存"]
         CORE["core/ 缓冲与基础设施"]
@@ -118,12 +119,13 @@ graph TD
     RUNTIME -.runtime/log.h，仅 SR_USE_SPDLOG.-> SPDLOG
 ```
 
-**分层规则（红线，见 `.qoder/rules/engineering_rules.md`）**：
+**分层规则（红线；通用分层约定见规则文件 `项目结构规范.md`「分层与依赖方向」）**：
 
-- 箭头只能自上而下。公共头（`include/softrenderer/`）与 `src/` 中**任何文件都不得**
+- 箭头只能自上而下。`include/softrenderer/` 中**任何文件都不得**
   `#include <windows.h>` 或引用 Win32 API
 - 正式 include 入口为 `include/softrenderer/`，用法 `<softrenderer/core/framebuffer.h>`；
-  阶段 2~5 迁移已完成：`src/` 只剩 `io/` 私有实现（如 `gltf_accessor.h`、`gltf_mesh.h`），不再对外暴露（见 [ADR-004](adr/ADR-004-module-boundaries.md)）
+  io 的实现与私有头（`io/*.cpp`、`io/detail/`）与公共头同树但不出现在安装包里
+  （见 [ADR-004](adr/ADR-004-module-boundaries.md)、[ADR-008](adr/ADR-008-io-single-tree-layout.md)）
 - `platform/` 不属于渲染器本体，只对需要开窗的示例可见
 - 虚线为**条件/局部**依赖：第三方头文件仅在少数几个头文件中出现，且多数受宏保护
 
@@ -163,7 +165,7 @@ float_framebuffer.h  → color.h, depthbuffer.h, framebuffer.h, math/vec.h
 gbuffer.h            → math/vec.h, float_framebuffer.h
 arena.h              → （叶子）
 
-# io/（公共入口；解析器实现与第三方类型留在 src/io/ 私有）
+# io/（公共声明；同目录 *.cpp 与 detail/ 私有头里才有解析器与第三方类型）
 tga.h                → core/framebuffer.h, core/image.h
 image_write.h        → core/framebuffer.h        （实现依赖 stb_image_write）
 image_loader.h       → core/image.h
@@ -221,15 +223,15 @@ scene_asset.h       → resource/mesh.h, resource/texture.h, scene/animation_cli
 # render/pipeline/
 render_queue.h      → math/vec.h
 
-# src/io/（私有，随组件实现编译，不安装）
+# io/detail/（私有头，随组件实现编译，不安装）
 gltf_accessor.h     → tiny_gltf.h（非拥有字节视图）
-gltf_mesh.h         → src/io/gltf_accessor.h, resource/mesh.h
+gltf_mesh.h         → io/detail/gltf_accessor.h, resource/mesh.h
 ```
 
 > ✅ **第三方解析器不外露**：`io/` 的公共头（`gltf_loader.h` / `obj_loader.h` / `image_loader.h`）
 > 只暴露 `sr::io` 的接口与 `resource/` / `scene/` 的公共类型，不 include `tinygltf.h` /
 > `tiny_obj_loader.h` / `stb_image.h`。解析器实现与相关类型收在 `third_party_impl` +
-> `src/io/`（`softrenderer_io` 把 third 头作为 **PRIVATE** include），因此下游只需 `-I include`。
+> `include/softrenderer/io/`（`softrenderer_io` 把 third 头作为 **PRIVATE** include），因此下游只需 `-I include`。
 
 ### render/pipeline/ + render/shader/（着色器契约与内置实现）
 
@@ -373,21 +375,21 @@ graph LR
 ### 实现单元分工（文件名即实现，不再有歧义）
 
 第三方库都是"头文件即实现"，每种 `*_IMPLEMENTATION` 宏在全程序只能定义一次。
-2.0.0 把它们收敛为 **三个** 实现单元，均位于 `src/io/` 并编入 `third_party_impl` 静态库：
+2.0.0 把它们收敛为 **三个** 实现单元，均位于 `include/softrenderer/io/` 并编入 `third_party_impl` 静态库：
 
 | 实现单元 | `#define` | 提供的符号 |
 | --- | --- | --- |
-| `src/io/stb_impl.cpp` | `STB_IMAGE_IMPLEMENTATION`、`STB_IMAGE_WRITE_IMPLEMENTATION` | **stb_image + stb_image_write** |
-| `src/io/tinygltf_impl.cpp` | `TINYGLTF_IMPLEMENTATION` | **tinygltf** |
-| `src/io/tinyobj_impl.cpp` | `TINYOBJLOADER_IMPLEMENTATION` | **tinyobjloader** |
+| `include/softrenderer/io/stb_impl.cpp` | `STB_IMAGE_IMPLEMENTATION`、`STB_IMAGE_WRITE_IMPLEMENTATION` | **stb_image + stb_image_write** |
+| `include/softrenderer/io/tinygltf_impl.cpp` | `TINYGLTF_IMPLEMENTATION` | **tinygltf** |
+| `include/softrenderer/io/tinyobj_impl.cpp` | `TINYOBJLOADER_IMPLEMENTATION` | **tinyobjloader** |
 
 要点：
 
 - **文件名与内容一致**：历史上有过 `third/tinygltf/tiny_gltf_impl.cpp` 实际只包含 stb 实现、
   `src/scene/gltf_loader_impl.cpp` 才包含 tinygltf 实现的错位，已在本轮整理掉。
-- **实现单元全部在 `src/io/`**：`third/` 只放 vendored 源码与许可证，不再放项目编写的包装单元。
+- **实现单元全部在 `include/softrenderer/io/`**：`third/` 只放 vendored 源码与许可证，不再放项目编写的包装单元。
 - **宏只定义一次**：任何新增实现单元必须并入 `third_party_impl`，不得在其它 TU 重复定义。
-- **头不安装**：`third/` 与 `src/io/` 全部不进入安装产物（`consumer_installed` 用例断言）。
+- **实现不安装**：`third/` 与 `io/` 的 `*.cpp`、`io/detail/` 不进入安装产物（`consumer_installed` 用例断言）。
 
 ## 五、命名空间（2.0.0 已完全收敛）
 
@@ -502,7 +504,7 @@ inline const char* levelName(LogLevel l);                       // switch，覆�
 三个设计要点：
 
 1. **格式化逻辑拆成独立函数 `formatLog`**，而不藏在 `Log::log` 里。
-   目的是可测试（`engineering_rules.md`「代码必须保留可测试入口」）：
+   目的是可测试（`测试规范.md`「测试钩子」的入口与逻辑分离原则）：
    直接断言返回的字符串即可，无需捕获 stderr（在 Windows 上既繁琐又不稳定）。
    `Log` 测试套件因此得以存在。
 2. **消息先格式化好再用单个 `%s` 输出**，所以消息文本里的字面 `%` 不会被解析（消除缺陷 3）。
@@ -519,12 +521,12 @@ inline const char* levelName(LogLevel l);                       // switch，覆�
 | `{:>8}` 等规格 | 支持 | **不支持** |
 | 浮点精度 | 可控 | `ostringstream` 默认 6 位有效数字 |
 
-需要转义与格式规格时改用 spdlog 模式。这些差异已录入 `engineering_rules.md` 红线。
+需要转义与格式规格时改用 spdlog 模式。这些差异是内置模式的既定契约，本表即权威记录；修改前须同步更新本表与 `docs/engineering/13-日志系统-spdlog集成.md`。
 
 #### 为何不用 `std::format`
 
 `std::format` 能彻底对齐 fmt 语义，但：各编译器支持度差异大（MSVC 19.29+、
-GCC 13+），且本项目 `src/` 已有 C++23 基线但希望尽可能宽容；
+GCC 13+），且本项目已以 C++23 为基线但希望尽可能宽容；
 `<sstream>` 在所有目标工具链上都可用。当前日志量极少，格式化能力差异不构成实际约束。
 
 **失效条件**：若将来日志量变大、或需要结构化日志 / 异步刷盘，
@@ -579,7 +581,7 @@ graph TD
 
 | 层 | 平台相关代码 | 隔离手段 |
 | --- | --- | --- |
-| `src/` | 无 | 约定 + 人工审查（**无编译期强制**） |
+| `include/softrenderer/` | 无 | 约定 + 人工审查（**无编译期强制**） |
 | `include/softrenderer/render/raster/rasterizer_fast.h` | SSE2 intrinsics | `#if defined(__SSE2__) \|\| defined(_M_X64) \|\| ...` 编译期探测，非 x86 自动降级到标量版 |
 | `platform/win32_window.h` | 全部 Win32 | 整个文件包在 `#ifdef _WIN32` 内，非 Windows 平台展开为空 |
 | 实时窗口示例 | 使用 `Win32Window` | `examples/CMakeLists.txt` 以 `if(WIN32)` 守卫整个目标 |

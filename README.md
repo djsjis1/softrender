@@ -46,7 +46,7 @@ target_link_libraries(app PRIVATE SoftRenderer::core SoftRenderer::render)
 | 场景与资源 | OBJ、glTF/glb、材质、骨骼/动画、粒子、EnTT 组件与资源缓存 |
 | 工程设施 | 分条并行示例、命令缓冲/线程池、可复用 Arena、Profiler、单元/像素/安装集成测试 |
 
-这些能力分布在不同示例和模块中，并非都已整合进同一个 Renderer。SSE2 光栅化仍是独立实验路径；动画已支持 Linear/Step/CubicSpline，节点与骨骼层级、skin 导入已支持，sparse accessor 与压缩扩展仍待完善。覆盖规则已统一到整数子像素；MSAA 示例按样本提交颜色。可选性能目标及实测结果见[性能基线](docs/engineering/58-覆盖规则与性能基线.md)。完整限制与优先级见[项目上下文](docs/project_context.md)与[架构文档](docs/architecture.md)。
+这些能力分布在不同示例和模块中，并非都已整合进同一个 Renderer。SSE2 光栅化仍是独立实验路径；动画已支持 Linear/Step/CubicSpline，节点与骨骼层级、skin 导入已支持，sparse accessor 与压缩扩展仍待完善。覆盖规则已统一到整数子像素；MSAA 示例按样本提交颜色。可选性能目标及实测结果见[性能基准与基线](docs/engineering/14-性能测量-基准压测与Profiler.md)。完整限制与优先级见[项目上下文](docs/project_context.md)与[架构文档](docs/architecture.md)。
 
 ## 构建和测试
 
@@ -65,7 +65,7 @@ ctest --test-dir build -C Release --parallel 4 -LE fast --output-on-failure
 
 Visual Studio 使用多配置生成器，测试和安装也要指定 `-C Release` / `--config Release`。Ninja/Makefile 的配置在首次配置时由 `CMAKE_BUILD_TYPE` 决定。工程移动目录后请创建新的构建目录，不能沿用指向旧路径的 CMakeCache。
 
-详细步骤、Sanitizer、配置开关与安装说明见[构建与使用指南](docs/engineering/46-构建与使用指南.md)。
+详细步骤、Sanitizer、配置开关与安装说明见[构建与使用指南](docs/engineering/03-构建集成与安装导出.md)。
 
 ## 运行示例与练习
 
@@ -116,23 +116,24 @@ sr::Renderer renderer(320, 240, g_depth);
 renderer.setExternalVertexCache(g_vcache, g_vstamps, kMaxVerts);  // 顶点缓存同样零堆
 ```
 
-裸机构建：`-DSR_NO_EXCEPTIONS=ON`（io/runtime/tests 自动关闭）；RGB565/灰度面板直渲染见 [ADR-005](docs/adr/ADR-005-pixel-formats.md)。完整步骤与契约见[裸机集成指南](docs/engineering/60-裸机与无操作系统集成指南.md)。
+裸机构建：`-DSR_NO_EXCEPTIONS=ON`（io/runtime/tests 自动关闭）；RGB565/灰度面板直渲染见 [ADR-005](docs/adr/ADR-005-pixel-formats.md)。完整步骤与契约见[裸机集成指南](docs/engineering/16-裸机与无操作系统集成指南.md)。
 
 ## 目录与文档
 
 | 路径 | 职责 |
 | --- | --- |
 | `include/softrenderer/` | 数学、缓冲、渲染管线、资源、场景、运行时、IO 声明（公共头唯一入口） |
-| `src/io/` | 文件加载实现（`softrenderer_io` 静态库） |
-| `platform/` | Windows 显示与输入后端 |
+| `include/softrenderer/io/` | 文件加载的声明与实现（`softrenderer_io` 静态库）；私有头在 `io/detail/`，均不对外暴露第三方头 |
+| `platform/` | Windows 显示与输入后端（不属于库，只供实时窗口示例与练习使用） |
 | `examples/`, `practice/` | 示例与练习，各自维护 CMake 目标 |
-| `tests/unit/` | GoogleTest 单元测试；新增 Arena/Renderer 测试独立成文件 |
-| `tests/integration/` | 像素回归、真实下游工程和安装迁移测试 |
-| `tests/fixtures/golden/` | 纳入版本控制的图像基准 |
-| `third/`, `cmake/` | 第三方源码、版本与安装导出 |
+| `benchmarks/` | 可选基准与压测探针（`SR_BUILD_BENCHMARKS=ON`） |
+| `tests/` | `unit/` 按模块分文件的 GoogleTest、`integration/` 像素回归与下游消费工程、`architecture/` 分层门禁、`fixtures/golden/` 入库基准图 |
+| `third/`, `cmake/` | 第三方源码、组件目标与安装导出 |
+| `docs/` | `guide/` 教学主线、`engineering/` 工程实践、`adr/` 决策记录 |
+| `.github/workflows/ci.yml` | 三平台构建测试、sanitizers、TSAN、裸机、覆盖率棘轮 |
 
-- 学习：[文档索引](docs/README.md)、[学习路线](docs/00-学习路线与项目导读.md)、[模块职责](docs/modules.md)、[架构](docs/architecture.md)
-- 使用：[构建指南](docs/engineering/46-构建与使用指南.md)、[问题排查](docs/troubleshooting.md)
-- 维护：[当前状态](docs/project_context.md)、[任务](docs/tasks/README.md)、[变更日志](docs/changelog.md)
+- 学习：[文档索引](docs/README.md)、[学习路线](docs/guide/00-导读.md)、[模块职责](docs/modules.md)、[架构](docs/architecture.md)
+- 使用：[构建指南](docs/engineering/03-构建集成与安装导出.md)、[文件结构](docs/engineering/04-项目文件结构.md)、[问题排查](docs/troubleshooting.md)
+- 维护：[当前状态](docs/project_context.md)、[任务](docs/tasks.md)、[变更日志](docs/changelog.md)
 
 动态的测试数量和验收状态统一维护在项目状态页；历史 TASK 保留当时的事实，不作为当前状态依据。
