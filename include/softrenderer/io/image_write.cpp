@@ -3,7 +3,7 @@
 #include <cctype>
 #include <vector>
 
-#include "stb_bridge.h"
+#include "detail/stb_bridge.h"
 
 // 通用图像写出：按扩展名分派到 stb_image_write 的 C 接口。
 namespace sr::io {

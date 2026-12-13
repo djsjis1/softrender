@@ -13,8 +13,8 @@
 // 【失败语义】返回 success=false 与给用户看的错误文本，scene 保持为空，
 // 不发布半成品（见 ADR-002）。是否打印日志由调用方决定。
 //
-// 【实现】src/io/gltf_loader.cpp（解析 + 转换）与
-// src/io/tinygltf_impl.cpp（tinygltf 实现宏），实现编入
+// 【实现】include/softrenderer/io/gltf_loader.cpp（解析 + 转换）与
+// include/softrenderer/io/tinygltf_impl.cpp（tinygltf 实现宏），实现编入
 // SoftRenderer::io 静态库。核心渲染层不需要链接它。
 //
 // 用法：

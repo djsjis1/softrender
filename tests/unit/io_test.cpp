@@ -37,7 +37,7 @@ TEST(ImageLoader, loadImage_emptyPath_returnsFalse)
 
 // 写→读往返：同时验证 imagewriter 与 imageloader，以及两者共用的 y 向上约定。
 //
-// 为什么用系统临时目录而不提交 fixture：testing_rules.md 要求测试不得往仓库落盘；
+// 为什么用系统临时目录而不提交 fixture：测试规范.md「测试稳定性」要求真实依赖使用隔离实例并负责清理，不向仓库落盘；
 // output/ 是示例产物目录，测试写进去会与示例输出混淆。
 // 往返测试比静态 fixture 更强：它同时验证了 writeImage 的翻转与
 // stbi_set_flip_vertically_on_load 的反翻转是否真的抵消。

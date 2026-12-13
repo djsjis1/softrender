@@ -35,7 +35,7 @@
 // 【规则】
 //   1. 禁止在全局命名空间新增类型、枚举或自由函数；新符号一律放入 sr 或上述子命名空间。
 //   2. 禁止用 `using sr::X;` 之类的别名桥把名字重新注入全局 —— 它解决不了撞名。
-//   3. 文件格式细节（tinygltf / tinyobj / stb）只在 src/io/ 的实现里出现，
+//   3. 文件格式细节（tinygltf / tinyobj / stb）只在 include/softrenderer/io/ 的实现里出现，
 //      公共头不得暴露解析器类型。
 //
 // 【门禁】tests/architecture/namespace_sentinel.cpp 在全局作用域先声明

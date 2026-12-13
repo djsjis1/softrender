@@ -8,8 +8,8 @@
 //
 // 支持格式：PNG, BMP, TGA, HDR, JPG；按文件扩展名自动选择。
 //
-// 【分层】stb 的 C 接口只出现在 src/io/ 的实现单元里，公共头不暴露
-// 任何第三方符号。实现在 src/io/image_write.cpp，由 SoftRenderer::io
+// 【分层】stb 的 C 接口只出现在 include/softrenderer/io/ 的实现单元里，公共头不暴露
+// 任何第三方符号。实现在 include/softrenderer/io/image_write.cpp，由 SoftRenderer::io
 // 静态库提供。
 // ============================================================
 

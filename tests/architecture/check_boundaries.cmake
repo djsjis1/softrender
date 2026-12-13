@@ -10,7 +10,10 @@ cmake_minimum_required(VERSION 3.20)
 #   render   → 允许 resource/、core/、math/；禁止 scene/、io/、runtime/、platform/
 #   scene    → 允许 resource/、core/、math/；禁止 io/、runtime/、platform/
 #   runtime  → 允许 core/；禁止 io/、render/、scene/、platform/
-#   io       → 允许 scene/、resource/、core/、math/；第三方头只允许出现在 src/ 实现里
+#   io       → 允许 scene/、resource/、core/、math/；第三方头只允许出现在 io/detail/ 与 io/*.cpp 里
+#
+# 目录布局见 ADR-008：io 的实现与私有头与公共声明同处 include/softrenderer/io/，
+# 私有头收在 detail/ 下，不安装、不参与逐头编译，也不允许被公共头引入。
 # ============================================================
 
 if(NOT DEFINED SR_INCLUDE_DIR)
@@ -23,7 +26,7 @@ set(FORBIDDEN_RESOURCE "io/;runtime/;platform/;stb_;tiny_gltf;tiny_obj;nlohmann;
 set(FORBIDDEN_RENDER "scene/;io/;runtime/;platform/;stb_;tiny_gltf;tiny_obj;nlohmann;json.hpp;entt/")
 set(FORBIDDEN_SCENE "io/;runtime/;platform/;stb_;tiny_gltf;tiny_obj;nlohmann;json.hpp;entt/")
 set(FORBIDDEN_RUNTIME "io/;render/;scene/;platform/;stb_;tiny_gltf;tiny_obj;nlohmann;json.hpp")
-set(FORBIDDEN_IO "platform/;stb_;tiny_gltf;tiny_obj;nlohmann;json.hpp")
+set(FORBIDDEN_IO "detail/;platform/;stb_;tiny_gltf;tiny_obj;nlohmann;json.hpp")
 
 file(GLOB_RECURSE HEADERS "${SR_INCLUDE_DIR}/softrenderer/*.h")
 set(FAILURES "")
@@ -45,6 +48,8 @@ foreach(header IN LISTS HEADERS)
         set(module scene)
     elseif(rel MATCHES "^runtime/")
         set(module runtime)
+    elseif(rel MATCHES "^io/detail/")
+        continue() # io 私有实现头：允许第三方类型，不属公共接口（ADR-008）
     elseif(rel MATCHES "^io/")
         set(module io)
     else()
@@ -64,10 +69,11 @@ foreach(header IN LISTS HEADERS)
     endforeach()
 endforeach()
 
-# 模块内部不允许相对 include 越界到私有实现目录
+# 模块内部不允许相对 include 越界到私有实现目录（detail/ 是 io 的私有实现目录）
 file(GLOB_RECURSE PUBLIC_HEADERS "${SR_INCLUDE_DIR}/softrenderer/*.h")
 foreach(header IN LISTS PUBLIC_HEADERS)
-    file(STRINGS "${header}" bad_lines REGEX "src/io/|src/test/|benchmarks/|tests/")
+    # 只报路径型命中：不能写裸 src/，否则 clip.h 的 include 行尾注释「交换 src/dst 缓冲」会被误判。
+    file(STRINGS "${header}" bad_lines REGEX "src/softrenderer/io/|src/io/|src/test/|benchmarks/|tests/|detail/")
     foreach(line IN LISTS bad_lines)
         if(line MATCHES "^[ \t]*#[ \t]*include")
             list(APPEND FAILURES "${header}: ${line}")

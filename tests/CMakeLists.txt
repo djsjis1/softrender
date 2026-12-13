@@ -10,6 +10,9 @@
 # ============================================================
 file(GLOB_RECURSE SR_PUBLIC_HEADERS RELATIVE "${PROJECT_SOURCE_DIR}/include"
     "${PROJECT_SOURCE_DIR}/include/softrenderer/*.h")
+# io/detail/ 是实现私有头（含第三方类型），不随安装包发布，也不参与
+# 逐头独立编译；能否被公共头引入由 check_boundaries 的 detail/ 规则守住（ADR-008）。
+list(FILTER SR_PUBLIC_HEADERS EXCLUDE REGEX "^softrenderer/io/detail/")
 set(SR_HEADER_TUS "")
 foreach(header IN LISTS SR_PUBLIC_HEADERS)
     string(MAKE_C_IDENTIFIER "${header}" header_id)
@@ -74,10 +77,10 @@ add_executable(unit_tests
     unit/pixel_regression_support_test.cpp)
 target_link_libraries(unit_tests PRIVATE GTest::gtest_main softrenderer sr_dev_flags)
 # support/：pixel_regression.h 在 tests/support/，benchmark.h 在 benchmarks/support/
-# src/io/：内部单测需要对 glTF 转换做白盒验证，显式获得私有实现头
-# （安装包不包含该路径，下游拿不到解析器类型）。
+# include/softrenderer/io/detail/：内部单测需要对 glTF 转换做白盒验证，显式获得私有实现头
+# （安装包剔除 detail/，下游拿不到解析器类型）。
 target_include_directories(unit_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/benchmarks"
-    "${PROJECT_SOURCE_DIR}/src/io" "${PROJECT_SOURCE_DIR}/third/tinygltf" "${PROJECT_SOURCE_DIR}/third/nlohmann")
+    "${PROJECT_SOURCE_DIR}/include/softrenderer/io/detail" "${PROJECT_SOURCE_DIR}/third/tinygltf" "${PROJECT_SOURCE_DIR}/third/nlohmann")
 target_compile_definitions(unit_tests PRIVATE "SR_GOLDEN_DIR=\"${SR_GOLDEN_DIR_PATH}\"")
 include(GoogleTest)
 gtest_discover_tests(unit_tests DISCOVERY_MODE PRE_TEST PROPERTIES TIMEOUT 30)

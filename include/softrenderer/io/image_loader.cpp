@@ -4,7 +4,7 @@
 
 #include "softrenderer/runtime/log.h"
 
-#include "stb_bridge.h"
+#include "detail/stb_bridge.h"
 
 // 通用图像加载：stb_image 解码 + 尺寸上限校验 + RGBA 重排。
 namespace sr::io

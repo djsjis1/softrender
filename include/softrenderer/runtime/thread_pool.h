@@ -137,7 +137,7 @@ class ThreadPool
     // 声明即初始化：stop_ 是线程池的**退出标志**，工作线程会在构造后立即
     // 读它。若构造函数漏了初始化（或将来改动遗漏），读到的就是不确定值，
     // 而且因为有多线程参与，表现为难重现的偶发挂死/提前退出。
-    // engineering_rules.md：「线程必须有明确生命周期与可控退出标志」。
+    // C++项目规范.md「并发实现」：线程必须有明确归属与收尾路径，用停止标志通知退出。
     bool stop_ = false;
     int activeCount_ = 0;
     std::exception_ptr failure_;

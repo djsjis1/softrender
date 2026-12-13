@@ -1,6 +1,6 @@
 # 架构决策记录索引
 
-> 规范见 `.qoder/rules/architecture_decision_record.md`。
+> 规范见 `.qoder/rules/架构决策记录.md`。
 > **不可修改原则**：已采纳的 ADR 不得事后修改。若决策变化，建新 ADR 并把旧状态标为「已替代（见 ADR-XXX）」。禁止删除历史 ADR。
 
 | 编号 | 日期 | 标题 | 状态 |
@@ -8,10 +8,11 @@
 | [ADR-001](ADR-001-namespace-convergence.md) | 2026-09-07 | 全局命名空间收敛：按引用面分类迁移到 `namespace sr` | 已采纳（已完成） |
 | [ADR-002](ADR-002-data-and-task-errors.md) | 2026-10-05 | 输入校验与异步任务错误边界 | 已采纳 |
 | [ADR-003](ADR-003-raster-coverage.md) | 2026-10-06 | 确定性子像素覆盖与逐样本提交 | 已采纳 |
-| [ADR-004](ADR-004-module-boundaries.md) | 2026-10-23 | 模块边界、公共 include 与可选组件（2.0 兼容性） | 已采纳（已完成） |
+| [ADR-004](ADR-004-module-boundaries.md) | 2026-10-23 | 模块边界、公共 include 与可选组件（2.0 兼容性） | 已采纳（已完成；目录布局部分被 ADR-008 替代） |
 | [ADR-005](ADR-005-pixel-formats.md) | 2026-10-25 | 存储像素格式与运算域分离 | 已采纳 |
 | [ADR-006](ADR-006-rasterizer-fast-positioning.md) | 2026-10-26 | `rasterizer_fast.h` 定位为验证工具，不接入主渲染链路 | 已采纳 |
 | [ADR-007](ADR-007-baremetal-freestanding.md) | 2026-10-26 | 裸机（freestanding）支持策略 | 已采纳 |
+| [ADR-008](ADR-008-io-single-tree-layout.md) | 2026-12-14 | io 的实现与公共头合并为单树布局（`io/detail/` 表达私有） | 已采纳（部分替代 ADR-004） |
 
 ## 待立 ADR 的已知决策点
 

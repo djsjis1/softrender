@@ -18,7 +18,7 @@
 //        与 Framebuffer 的 y 向上约定一致。
 // 注意 TGA 的通道顺序是 BGR(A)，不是 RGB(A)！
 //
-// 【分层】本头只声明接口；实现在 src/io/tga.cpp，由 SoftRenderer::io
+// 【分层】本头只声明接口；实现在 include/softrenderer/io/tga.cpp，由 SoftRenderer::io
 // 静态库提供。核心渲染层不需要链接它。
 //
 // 【错误文本】两个函数的 error 参数约定相同：非空时失败写入一句可读原因

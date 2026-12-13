@@ -286,13 +286,12 @@ jobs:
         run: |
           lcov --capture --directory build-cov --output-file coverage.info \
                --ignore-errors negative,mismatch,unused,empty,inconsistent,corrupt
-          # 只统计自有代码：公共头 include/softrenderer 与私有实现 src/
-          # （排除系统头、第三方库、测试代码本身、构建目录）
+          # 只统计自有代码：全部落在 include/softrenderer（含 io 实现与 detail/ 私有头）
+          # 排除系统头、第三方库、测试代码本身、构建目录
           lcov --extract coverage.info "${GITHUB_WORKSPACE}/include/softrenderer/*" \
-               "${GITHUB_WORKSPACE}/src/*" \
                --output-file coverage-src.info \
                --ignore-errors negative,mismatch,unused,empty,inconsistent
-          echo "===== 覆盖率基线（include/softrenderer + src）====="
+          echo "===== 覆盖率基线（include/softrenderer）====="
           lcov --summary coverage-src.info --ignore-errors negative,mismatch,unused,empty
           genhtml coverage-src.info --output-directory coverage-report \
                   --ignore-errors negative,mismatch,unused,empty,inconsistent,source

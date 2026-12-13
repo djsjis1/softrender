@@ -225,7 +225,7 @@ TEST(Blend, blendPixels_allModesNeverWrapAround)
 
 // ==================== 图像加载（外部输入校验） ====================
 
-// 图像文件属不可信外部输入，testing_rules.md「异常测试」要求覆盖「文件缺失」。
+// 图像文件属不可信外部输入，测试规范.md「四类必测场景」要求异常测试覆盖「文件缺失」。
 // imageloader::loadImage 全仓零调用方，但它是 header-only 库的公共 API，
 // 下游用户会直接调，因此失败路径必须有测试锁定。
 

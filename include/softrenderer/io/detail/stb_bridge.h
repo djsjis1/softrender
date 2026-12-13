@@ -5,7 +5,7 @@
 //
 // stb_image / stb_image_write 的实现宏集中在 third/tinygltf/tiny_gltf_impl.cpp，
 // 编入 third_party_impl 静态库。公共 io 头不能出现任何 stb 符号，
-// 因此声明集中到本私有头，只被 src/io/ 下的实现单元包含。
+// 因此声明集中到本私有头，只被 include/softrenderer/io/ 下的实现单元包含。
 // ============================================================
 
 extern "C"

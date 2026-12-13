@@ -1,14 +1,14 @@
 # ============================================================
 # SoftRenderer .clang-tidy 配置
 #
-# 按 .qoder/rules/cpp_project_rules.md「工具链规范」启用
+# 按 .qoder/rules/C++构建与依赖规范.md「工具链」启用
 # bugprone-* / cppcoreguidelines-* / modernize-* / performance-* / readability-*。
 #
 # ⚠️ 本配置在创建时 clang-tidy **尚未安装**，因此未经实跑调参。
 #    下面被显式禁用的检查，都是根据本代码库的既有写法**推定**会大量误报的，
 #    每条都写了禁用理由。首次实跑后应按真实输出增删，并更新本文件的理由说明。
 #
-# 只检查 src/：第三方库由 third/.clang-tidy 单独关闭全部检查。
+# 只检查 include/softrenderer/：第三方库由 third/.clang-tidy 单独关闭全部检查。
 # ============================================================
 ---
 Checks: >
@@ -30,9 +30,9 @@ Checks: >
   -modernize-avoid-c-arrays,
   -readability-redundant-access-specifiers
 
-# 主体公共实现在 include/softrenderer，私有实现在 src/。
-# 只过滤 src 会让绝大多数实际代码被跳过；third/ 另有自己的 .clang-tidy 关闭全部检查。
-HeaderFilterRegex: '.*/(include/softrenderer|src)/.*'
+# 全部自有代码在 include/softrenderer（含 io 的实现与 detail/ 私有头）。
+# third/ 另有自己的 .clang-tidy 关闭全部检查。
+HeaderFilterRegex: '.*/include/softrenderer/.*'
 
 # 不自动改写源码：本项目要求格式化与静态检查分离，
 # 修复必须经人工判断（自动 fix 会绕过 review 并可能改变热路径语义）
@@ -43,7 +43,7 @@ FormatStyle: file
 CheckOptions:
   # 图形代码里 0.5f（像素中心偏移）、255.0f（8 位颜色上界）、1e-8f（退化三角形阈值）
   # 这类字面量的含义由上下文与注释承载，强行提取为常量反而降低可读性。
-  # 但真正的魔数仍应提取 —— 见 engineering_rules.md「魔数提取为具名常量」。
+  # 但真正的魔数仍应提取为具名常量（见 C++项目规范.md）。
   - key: readability-magic-numbers.IgnoredFloatingPointValues
     value: '0.5;1.0;2.0;255.0;0.0'
 
@@ -65,14 +65,14 @@ CheckOptions:
 # -cppcoreguidelines-pro-bounds-pointer-arithmetic / -readability-magic-numbers
 #   renderer.h 的内层循环刻意使用 fb.row(y) / zbuf_.row(y) **行指针直写**，
 #   绕过逐像素边界检查以换取性能；包围盒预先 clamp 保证安全
-#   （已录入 engineering_rules.md 红线约束）。
+#   （已录入 C++项目规范.md 红线约束）。
 #   指针算术是这里的核心手段，不是缺陷。
 #
 # -cppcoreguidelines-pro-type-vararg
 #   core/log.h 的内置模式最终仍会调 std::fprintf(stderr, "[%s] %s:%d: %s\n", ...)。
 #   但参数已经过 sr::formatLog（变参模板 + ostringstream）类型安全地格式化完毕，
 #   fprintf 只接收固定 4 个参数、消息经单个 %s 传入，不存在可变参类型风险。
-#   这是有意的：用一次 vararg 调用换取 src/ 零第三方依赖。
+#   这是有意的：用一次 vararg 调用换取日志层零第三方依赖。
 #
 # -cppcoreguidelines-avoid-non-const-global-variables
 #   sr::Log::level_ 是 static inline 成员（Meyers 式全局状态），

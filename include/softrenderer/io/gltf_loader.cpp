@@ -4,9 +4,9 @@
 #include <utility>
 #include <vector>
 
-#include "gltf_accessor.h"
-#include "gltf_convert.h"
-#include "gltf_mesh.h"
+#include "detail/gltf_accessor.h"
+#include "detail/gltf_convert.h"
+#include "detail/gltf_mesh.h"
 #include "tiny_gltf.h"
 
 // ============================================================

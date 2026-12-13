@@ -4,7 +4,8 @@
             "name": "Win32",
             "includePath": [
                 "${workspaceFolder}",
-                "${workspaceFolder}/src",
+                "${workspaceFolder}/include",
+                "${workspaceFolder}/include/softrenderer/io/detail",
                 "${workspaceFolder}/build/generated",
                 "${workspaceFolder}/third",
                 "${workspaceFolder}/third/stb",
@@ -22,7 +23,6 @@
                 "_UNICODE",
                 "NOMINMAX",
                 "WIN32_LEAN_AND_MEAN",
-                "SR_HAS_STB_IMAGE",
                 "SR_USE_SPDLOG",
                 "SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_TRACE"
             ],

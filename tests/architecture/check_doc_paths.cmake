@@ -17,7 +17,7 @@
 #   ① 至少含一个斜杠 —— 裸文件名（`mesh.h`）在模块表里靠目录上下文才成立，
 #      无上下文无法判定归属，跳过；
 #   ② 不以 softrenderer/ include/ third/ 开头 —— 那是 #include 的写法或第三方；
-#   ③ 解析基址依次尝试 include/softrenderer/、仓库根、src/。
+#   ③ 解析基址依次尝试 include/softrenderer/ 与仓库根（私有实现 detail/ 按同样规则解析）。
 # ============================================================
 
 cmake_minimum_required(VERSION 3.20)
@@ -67,7 +67,7 @@ foreach(doc IN LISTS DOC_FILES)
 
         math(EXPR CHECKED "${CHECKED} + 1")
         set(found FALSE)
-        foreach(base "include/softrenderer" "" "src")
+        foreach(base "include/softrenderer" "")
             if(base STREQUAL "")
                 set(candidate "${SR_SOURCE_DIR}/${token}")
             else()
@@ -105,7 +105,7 @@ set(SR_HEADER_CHECKED 0)
 foreach(hdr IN LISTS SR_PUBLIC_HEADERS)
     file(READ "${hdr}" content)
     # 与文档同口径：至少一个斜杠才算路径（裸文件名无上下文无法判定归属）。
-    # 此处比文档段宽：额外接纳 .hpp 与 .cpp（头注释会写「实现在 src/io/xxx.cpp」），
+    # 此处比文档段宽：额外接纳 .hpp 与 .cpp（头注释会写「实现在 include/softrenderer/io/xxx.cpp」），
     # 路径段允许大写（将来若引入 Vec2f.h 这类名字不会被静默跳过）。
     # 扩展名后面要求跟非标识符字符，否则 entt/entt.hpp 会被截成 entt/entt.h
     # 变成假阳性；匹配到的尾随字符随后剥掉。
@@ -125,7 +125,7 @@ foreach(hdr IN LISTS SR_PUBLIC_HEADERS)
         endif()
         math(EXPR SR_HEADER_CHECKED "${SR_HEADER_CHECKED} + 1")
         set(found FALSE)
-        foreach(base "include/softrenderer" "" "src")
+        foreach(base "include/softrenderer" "")
             if(base STREQUAL "")
                 set(candidate "${SR_SOURCE_DIR}/${token}")
             else()

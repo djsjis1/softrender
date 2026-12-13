@@ -8,6 +8,9 @@
 #   runtime → core + 宿主线程能力
 #   io      → scene / core + 私有第三方解析器（STATIC，解析器头不外露）
 #
+# 目录布局（ADR-008）：io 的 .cpp 与私有头 detail/*.h 与公共声明同处
+# include/softrenderer/io/；安装与逐头编译门禁按 detail/ 剔除，边界规则不变。
+#
 # 所有组件共用同一个公共 include 根目录 include/softrenderer；
 # 分层由头文件依赖白名单测试强制，而不是靠 include 路径隔离。
 # ============================================================
@@ -24,9 +27,9 @@ set(SR_PUBLIC_INCLUDE_DIRS
 # 只在构建 io 组件时才存在：关闭 io 的纯核心库不编译任何加载器。
 if(SR_BUILD_IO)
 add_library(third_party_impl STATIC
-    src/io/stb_impl.cpp
-    src/io/tinygltf_impl.cpp
-    src/io/tinyobj_impl.cpp
+    include/softrenderer/io/stb_impl.cpp
+    include/softrenderer/io/tinygltf_impl.cpp
+    include/softrenderer/io/tinyobj_impl.cpp
 )
 set_target_properties(third_party_impl PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_compile_features(third_party_impl PUBLIC cxx_std_23)
@@ -138,17 +141,16 @@ endif()
 # ---------------- io ----------------
 if(SR_BUILD_IO)
     add_library(softrenderer_io STATIC
-        src/io/gltf_loader.cpp
-        src/io/image_loader.cpp
-        src/io/image_write.cpp
-        src/io/obj_loader.cpp
-        src/io/tga.cpp
+        include/softrenderer/io/gltf_loader.cpp
+        include/softrenderer/io/image_loader.cpp
+        include/softrenderer/io/image_write.cpp
+        include/softrenderer/io/obj_loader.cpp
+        include/softrenderer/io/tga.cpp
     )
     add_library(SoftRenderer::io ALIAS softrenderer_io)
     set_target_properties(softrenderer_io PROPERTIES EXPORT_NAME io)
     target_link_libraries(softrenderer_io PUBLIC softrenderer_scene PRIVATE third_party_impl)
     target_include_directories(softrenderer_io PRIVATE
-        ${PROJECT_SOURCE_DIR}/src/io
         ${PROJECT_SOURCE_DIR}/third/stb
         ${PROJECT_SOURCE_DIR}/third/tinygltf
         ${PROJECT_SOURCE_DIR}/third/nlohmann

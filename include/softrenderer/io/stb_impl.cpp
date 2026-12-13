@@ -9,7 +9,7 @@
 // 【命名】文件名即实现的库，不再用 "tiny_gltf_impl" 之类与实际内容不符的名字。
 //
 // 【可见性】本文件只属于 softrenderer_io 的实现，不安装；公共头不得出现 stb 符号
-//   （`src/io/stb_bridge.h` 提供私有 C 声明）。
+//   （`include/softrenderer/io/detail/stb_bridge.h` 提供私有 C 声明）。
 // ============================================================
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"

@@ -15,8 +15,8 @@
 // 【安全】图像文件属不可信外部输入：实现里对解码器回报的宽高做
 // 合法性与上限校验，像素计数全程用 size_t，避免有符号溢出。
 //
-// 【分层】stb_image 只出现在 src/io/image_loader.cpp 中；实现在
-// src/io/image_loader.cpp，由 SoftRenderer::io 静态库提供。
+// 【分层】stb_image 只出现在 include/softrenderer/io/image_loader.cpp 中；实现在
+// include/softrenderer/io/image_loader.cpp，由 SoftRenderer::io 静态库提供。
 //
 // 用法：
 // @code

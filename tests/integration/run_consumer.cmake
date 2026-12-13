@@ -49,13 +49,14 @@ run_checked("${CMAKE_COMMAND}" --build "${work}/build-render" --config "${SR_CON
 run_checked("${CMAKE_CTEST_COMMAND}" --test-dir "${work}/build-render" -C "${SR_CONFIG}" --output-on-failure)
 message(STATUS "Render-only consumer ${SR_MODE}: configure, build and run passed")
 
-# 安装产物边界：不包含测试/基准/私有实现头与第三方解析器头。
+# 安装产物边界：不包含测试/基准/私有实现头（io/detail/）与第三方解析器头。
 if(SR_MODE STREQUAL "installed")
     file(GLOB_RECURSE leaked_headers "${relocated}/include/softrenderer/*")
     foreach(header IN LISTS leaked_headers)
         file(RELATIVE_PATH rel "${relocated}/include/softrenderer" "${header}")
         string(REPLACE "\\" "/" rel "${rel}")
-        if(rel MATCHES "^(test|tests|benchmarks)/" OR rel MATCHES "(^|/)(stb_|tiny_gltf|tiny_obj|nlohmann)")
+        if(rel MATCHES "^(test|tests|benchmarks)/" OR rel MATCHES "(^|/)detail/"
+           OR rel MATCHES "(^|/)(stb_|tiny_gltf|tiny_obj|nlohmann)")
             message(FATAL_ERROR "Installed package leaks internal header: include/softrenderer/${rel}")
         endif()
     endforeach()
